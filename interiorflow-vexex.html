@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InteriorFlow by VEXEX — Interior Design Business OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --teal: #0AB6BC;
+  --teal-dim: rgba(10,182,188,0.15);
+  --teal-glow: rgba(10,182,188,0.35);
+  --green: #045C43;
+  --green-dim: rgba(4,92,67,0.2);
+  --gold: #D4AF37;
+  --gold-dim: rgba(212,175,55,0.15);
+  --gold-glow: rgba(212,175,55,0.3);
+  --bg: #070A0E;
+  --bg2: #0C1118;
+  --bg3: #111820;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(10,182,188,0.2);
+  --text: #F0F4F8;
+  --text-dim: #8A95A3;
+  --text-muted: #4A5568;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-teal: 0 0 30px rgba(10,182,188,0.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ===== SCREEN MANAGEMENT ===== */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* ===== LOGIN PORTAL ===== */
+#loginPortal {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+#loginPortal::before {
+  content: '';
+  position: absolute;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(10,182,188,0.08) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none;
+}
+#loginPortal::after {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(212,175,55,0.06) 0%, transparent 70%);
+  bottom: -100px; right: -100px;
+  pointer-events: none;
+}
+
+.login-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(10,182,188,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10,182,188,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.login-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+  animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--teal);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.brand-badge .dot { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+.brand-logo {
+  font-family: var(--font-head);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.brand-logo .flow { color: var(--teal); }
+.brand-logo .by { font-size: 14px; font-weight: 400; color: var(--text-dim); display: block; margin-bottom: 2px; letter-spacing: 0.2em; }
+.brand-logo .vexex { color: var(--gold); font-size: 13px; letter-spacing: 0.3em; font-weight: 600; }
+
+.brand-tagline {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+.login-card {
+  background: rgba(12,17,24,0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.portal-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.ptab {
+  padding: 8px 4px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  line-height: 1.3;
+}
+.ptab:hover { color: var(--text); }
+.ptab.active {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(10,182,188,0.4);
+}
+.ptab .icon { font-size: 14px; display: block; margin-bottom: 2px; }
+
+.portal-form { display: none; }
+.portal-form.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.form-header { margin-bottom: 24px; }
+.form-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.form-sub { font-size: 13px; color: var(--text-dim); }
+.portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.badge-admin { background: rgba(212,175,55,0.15); color: var(--gold); border: 1px solid rgba(212,175,55,0.3); }
+.badge-owner { background: rgba(10,182,188,0.12); color: var(--teal); border: 1px solid rgba(10,182,188,0.25); }
+.badge-designer { background: rgba(139,92,246,0.12); color: #A78BFA; border: 1px solid rgba(139,92,246,0.25); }
+.badge-engineer { background: rgba(249,115,22,0.12); color: #FB923C; border: 1px solid rgba(249,115,22,0.25); }
+.badge-client { background: rgba(34,197,94,0.12); color: #4ADE80; border: 1px solid rgba(34,197,94,0.25); }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-dim); margin-bottom: 7px; letter-spacing: 0.04em; }
+.form-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: all 0.2s;
+  outline: none;
+}
+.form-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
+.form-input::placeholder { color: var(--text-muted); }
+
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--teal), #089ea3);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+  letter-spacing: 0.03em;
+}
+.btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(10,182,188,0.4); }
+.btn-login:active { transform: translateY(0); }
+.btn-login.gold { background: linear-gradient(135deg, var(--gold), #b8951f); }
+.btn-login.gold:hover { box-shadow: 0 6px 20px rgba(212,175,55,0.4); }
+
+.quick-fill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.quick-fill-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.quick-credentials { display: flex; gap: 6px; flex-wrap: wrap; }
+.qc-chip {
+  font-size: 10px;
+  padding: 4px 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.qc-chip:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ===== APP SHELL ===== */
+#appShell {
+  flex-direction: row;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  transition: all 0.3s;
+  z-index: 100;
+}
+.sidebar-collapsed { width: 60px; min-width: 60px; }
+
+.sidebar-brand {
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar-logo {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  font-family: var(--font-head);
+  flex-shrink: 0;
+}
+.sidebar-brand-text { overflow: hidden; }
+.sidebar-brand-name {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sidebar-brand-sub {
+  font-size: 10px;
+  color: var(--teal);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sidebar-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 10px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  position: relative;
+}
+.nav-item:hover { background: var(--surface); }
+.nav-item.active {
+  background: var(--teal-dim);
+  border-color: var(--border2);
+}
+.nav-item.active .nav-icon { color: var(--teal); }
+.nav-item.active .nav-label { color: var(--text); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; color: var(--text-dim); transition: color 0.15s; }
+.nav-label { font-size: 13px; font-weight: 500; color: var(--text-dim); white-space: nowrap; overflow: hidden; transition: color 0.15s; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--teal);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+.nav-badge.gold { background: var(--gold); color: #000; }
+
+.sidebar-footer {
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.user-card:hover { background: var(--surface); }
+.user-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.user-info { overflow: hidden; }
+.user-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 10px; color: var(--teal); white-space: nowrap; }
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  height: 58px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-title {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  flex: 1;
+}
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  width: 220px;
+}
+.topbar-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  width: 100%;
+}
+.topbar-search input::placeholder { color: var(--text-muted); }
+.topbar-search .icon { color: var(--text-muted); font-size: 14px; }
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.topbar-btn {
+  width: 36px; height: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 15px;
+  position: relative;
+  color: var(--text-dim);
+}
+.topbar-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--teal);
+  border-radius: 50%;
+  border: 2px solid var(--bg2);
+}
+
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ===== MODULE PAGES ===== */
+.module-page { display: none; animation: fadeIn 0.3s ease; }
+.module-page.active { display: block; }
+
+/* ===== STAT CARDS ===== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+}
+.stat-card.gold::before { background: linear-gradient(90deg, var(--gold), transparent); }
+.stat-card.green::before { background: linear-gradient(90deg, #22C55E, transparent); }
+.stat-card.purple::before { background: linear-gradient(90deg, #A78BFA, transparent); }
+.stat-card.orange::before { background: linear-gradient(90deg, #FB923C, transparent); }
+
+.stat-icon {
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+.stat-icon.teal { background: var(--teal-dim); color: var(--teal); }
+.stat-icon.gold { background: var(--gold-dim); color: var(--gold); }
+.stat-icon.green { background: rgba(34,197,94,0.12); color: #4ADE80; }
+.stat-icon.purple { background: rgba(167,139,250,0.12); color: #A78BFA; }
+.stat-icon.orange { background: rgba(251,146,60,0.12); color: #FB923C; }
+.stat-icon.red { background: rgba(248,113,113,0.12); color: #F87171; }
+
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 100px;
+}
+.stat-change.up { background: rgba(34,197,94,0.12); color: #4ADE80; }
+.stat-change.down { background: rgba(248,113,113,0.12); color: #F87171; }
+
+/* ===== GLASS CARDS ===== */
+.glass-card {
+  background: rgba(12,17,24,0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-actions { display: flex; gap: 8px; align-items: center; }
+.card-body { padding: 20px; }
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-60-40 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-70-30 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: #09a3a8; box-shadow: 0 4px 12px rgba(10,182,188,0.35); }
+.btn-gold { background: var(--gold); color: #000; font-weight: 600; }
+.btn-gold:hover { box-shadow: 0 4px 12px rgba(212,175,55,0.35); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+.btn-ghost { background: var(--surface); color: var(--text-dim); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: rgba(239,68,68,0.15); color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-xs { padding: 3px 8px; font-size: 10px; }
+
+/* ===== TAGS & BADGES ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tag-teal { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(10,182,188,0.2); }
+.tag-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,175,55,0.2); }
+.tag-green { background: rgba(34,197,94,0.1); color: #4ADE80; border: 1px solid rgba(34,197,94,0.2); }
+.tag-orange { background: rgba(251,146,60,0.1); color: #FB923C; border: 1px solid rgba(251,146,60,0.2); }
+.tag-purple { background: rgba(167,139,250,0.1); color: #A78BFA; border: 1px solid rgba(167,139,250,0.2); }
+.tag-red { background: rgba(248,113,113,0.1); color: #F87171; border: 1px solid rgba(248,113,113,0.2); }
+.tag-gray { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--border); }
+
+/* ===== TABLE ===== */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 12px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: middle;
+}
+.data-table tr:hover td { background: var(--surface); }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ===== AVATAR ===== */
+.avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.avatar-sm { width: 24px; height: 24px; font-size: 9px; }
+.avatar-lg { width: 40px; height: 40px; font-size: 14px; }
+.av-teal { background: linear-gradient(135deg, var(--teal), var(--green)); }
+.av-gold { background: linear-gradient(135deg, var(--gold), #b8951f); }
+.av-purple { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+.av-orange { background: linear-gradient(135deg, #FB923C, #EA580C); }
+.av-pink { background: linear-gradient(135deg, #F472B6, #BE185D); }
+.av-blue { background: linear-gradient(135deg, #60A5FA, #2563EB); }
+
+/* ===== PROGRESS ===== */
+.progress-bar {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, var(--teal), #089ea3);
+  transition: width 0.6s ease;
+}
+.progress-fill.gold { background: linear-gradient(90deg, var(--gold), #b8951f); }
+.progress-fill.green { background: linear-gradient(90deg, #22C55E, #16A34A); }
+.progress-fill.orange { background: linear-gradient(90deg, #FB923C, #EA580C); }
+.progress-fill.purple { background: linear-gradient(90deg, #A78BFA, #7C3AED); }
+
+/* ===== PIPELINE ===== */
+.pipeline {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.pipeline-col {
+  min-width: 220px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.pipeline-col-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.pipeline-col-name { font-size: 12px; font-weight: 600; }
+.pipeline-count {
+  background: var(--surface2);
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.pipeline-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pipeline-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pipeline-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.pipeline-card-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.pipeline-card-meta { font-size: 11px; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; }
+
+/* ===== KANBAN ===== */
+.kanban { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col {
+  min-width: 240px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.kanban-col-header {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.kanban-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.kanban-col-title { font-size: 13px; font-weight: 600; flex: 1; }
+.kanban-items { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.kanban-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.kanban-item:hover { border-color: var(--border2); }
+.kanban-item-title { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+.kanban-item-meta { display: flex; align-items: center; justify-content: space-between; }
+
+/* ===== TIMELINE ===== */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item {
+  position: relative;
+  padding-bottom: 20px;
+}
+.timeline-dot {
+  position: absolute;
+  left: -20px;
+  top: 4px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid var(--bg2);
+  box-shadow: 0 0 8px rgba(10,182,188,0.4);
+}
+.timeline-dot.done { background: #4ADE80; box-shadow: 0 0 8px rgba(74,222,128,0.4); }
+.timeline-dot.pending { background: var(--gold); box-shadow: 0 0 8px rgba(212,175,55,0.4); }
+.timeline-dot.upcoming { background: var(--text-muted); box-shadow: none; }
+.timeline-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.timeline-date { font-size: 11px; color: var(--text-dim); }
+
+/* ===== NOTIFICATION PANEL ===== */
+.notif-panel {
+  position: fixed;
+  top: 58px; right: 0;
+  width: 320px;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 0 var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 200;
+  display: none;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.notif-panel.open { display: block; animation: slideLeft 0.2s ease; }
+@keyframes slideLeft { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.notif-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.notif-title { font-size: 13px; font-weight: 700; }
+.notif-item {
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-item:hover { background: var(--surface); }
+.notif-item.unread { background: rgba(10,182,188,0.04); }
+.notif-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.notif-text { flex: 1; }
+.notif-msg { font-size: 12px; line-height: 1.5; }
+.notif-time { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+/* ===== CHART CONTAINERS ===== */
+.chart-container { position: relative; }
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+.page-header-left .page-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.page-header-left .page-sub { font-size: 13px; color: var(--text-dim); }
+.page-header-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* ===== PROJECT CARD ===== */
+.project-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.project-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
+.project-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.project-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.project-client { font-size: 11px; color: var(--text-dim); }
+.project-progress { margin-bottom: 12px; }
+.project-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; }
+.project-progress-label { color: var(--text-dim); }
+.project-progress-val { font-weight: 600; color: var(--teal); }
+.project-footer { display: flex; align-items: center; justify-content: space-between; }
+.project-members { display: flex; }
+.project-members .avatar { border: 2px solid var(--bg3); margin-left: -6px; }
+.project-members .avatar:first-child { margin-left: 0; }
+
+/* ===== LEAD ROW ===== */
+.lead-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.lead-row:last-child { border-bottom: none; }
+.lead-info { flex: 1; min-width: 0; }
+.lead-name { font-size: 13px; font-weight: 600; }
+.lead-meta { font-size: 11px; color: var(--text-dim); }
+
+/* ===== MATERIAL REQUEST ===== */
+.material-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.material-row:last-child { border-bottom: none; }
+
+/* ===== FINANCIAL ===== */
+.fin-metric {
+  padding: 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+.fin-metric-label { font-size: 11px; color: var(--text-dim); margin-bottom: 6px; }
+.fin-metric-val { font-family: var(--font-head); font-size: 22px; font-weight: 800; }
+.fin-metric-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+/* ===== AI ASSISTANT ===== */
+.ai-chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 58px - 48px);
+  max-height: 600px;
+}
+.ai-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.ai-msg { display: flex; gap: 10px; animation: fadeIn 0.3s ease; }
+.ai-msg.user { flex-direction: row-reverse; }
+.ai-bubble {
+  max-width: 80%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ai-msg.ai .ai-bubble { background: var(--bg3); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.ai-msg.user .ai-bubble { background: var(--teal-dim); border: 1px solid var(--border2); border-bottom-right-radius: 4px; }
+.ai-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+.ai-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  resize: none;
+}
+.ai-input:focus { border-color: var(--teal); }
+.ai-avatar { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--teal), var(--green)); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+
+/* ===== DESIGN LIBRARY ===== */
+.design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.design-thumb {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.design-thumb:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow-teal); }
+.design-preview {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.design-info { padding: 10px; }
+.design-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.design-type { font-size: 10px; color: var(--text-dim); }
+
+/* ===== INVOICE ===== */
+.invoice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.invoice-row:last-child { border-bottom: none; }
+
+/* ===== WORKER CARD ===== */
+.worker-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.15s;
+}
+.worker-card:hover { border-color: var(--border2); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+.modal-close {
+  width: 28px; height: 28px;
+  background: var(--surface);
+  border: none;
+  border-radius: 6px;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+.toast {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.3s ease;
+  min-width: 250px;
+  max-width: 320px;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.toast.success { border-left: 3px solid #4ADE80; }
+.toast.info { border-left: 3px solid var(--teal); }
+.toast.warning { border-left: 3px solid var(--gold); }
+.toast-icon { font-size: 16px; }
+.toast-msg { font-size: 13px; flex: 1; }
+
+/* ===== QUOTATION BUILDER ===== */
+.quote-step {
+  display: none;
+}
+.quote-step.active { display: block; animation: fadeIn 0.3s ease; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.room-btn {
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.room-btn:hover { border-color: var(--teal); }
+.room-btn.selected { border-color: var(--teal); background: var(--teal-dim); }
+.room-btn .icon { font-size: 24px; display: block; margin-bottom: 6px; }
+.room-btn .name { font-size: 11px; font-weight: 600; }
+.quote-total {
+  background: linear-gradient(135deg, var(--teal-dim), var(--green-dim));
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.quote-total .amount { font-family: var(--font-head); font-size: 36px; font-weight: 800; color: var(--teal); }
+.quote-total .gst { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .grid-2, .grid-3, .grid-60-40, .grid-70-30 { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .topbar-search { display: none; }
+  .page-content { padding: 14px; }
+}
+
+/* ===== SPECIAL EFFECTS ===== */
+.glow-text { text-shadow: 0 0 20px rgba(10,182,188,0.5); }
+.gold-text { color: var(--gold); }
+.teal-text { color: var(--teal); }
+.gradient-text {
+  background: linear-gradient(135deg, var(--teal), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #4ADE80;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  background: #4ADE80;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+/* Section Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-dim);
+}
+.empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+.empty-text { font-size: 14px; }
+
+/* ===== LOGOUT ===== */
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 12px;
+  font-weight: 500;
+}
+.logout-btn:hover { background: rgba(248,113,113,0.1); color: #F87171; }
+
+/* ===== SELECT ===== */
+select.form-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A95A3' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+select.form-input option { background: var(--bg2); }
+
+/* ===== ATTENDANCE CHECK ===== */
+.check-in-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.checkin-time { font-family: var(--font-head); font-size: 40px; font-weight: 800; color: var(--teal); margin: 12px 0; }
+
+/* ===== CLIENT PORTAL CARDS ===== */
+.client-doc-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.client-doc-card:hover { border-color: var(--border2); }
+.doc-icon { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+/* ===== APPROVAL CARD ===== */
+.approval-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.approval-preview {
+  height: 160px;
+  background: linear-gradient(135deg, #1a2030, #0d1520);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.approval-info { padding: 14px; }
+.approval-actions { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PORTAL ==================== -->
+<div id="loginPortal" class="screen active">
+  <div class="login-grid"></div>
+  <div class="login-container">
+    <div class="login-brand">
+      <div class="brand-badge"><span class="dot"></span> Enterprise Platform</div>
+      <div class="brand-logo">
+        <span class="by">by</span>
+        <span class="vexex">✦ VEXEX</span>
+        Interior<span class="flow">Flow</span>
+      </div>
+      <p class="brand-tagline">All-in-One Interior Design Business Operating System</p>
+    </div>
+    <div class="login-card">
+      <div class="portal-tabs">
+        <button class="ptab active" onclick="switchPortal('admin')"><span class="icon">👑</span>Admin</button>
+        <button class="ptab" onclick="switchPortal('owner')"><span class="icon">🏢</span>Owner</button>
+        <button class="ptab" onclick="switchPortal('designer')"><span class="icon">🎨</span>Design</button>
+        <button class="ptab" onclick="switchPortal('engineer')"><span class="icon">🔧</span>Engineer</button>
+        <button class="ptab" onclick="switchPortal('client')"><span class="icon">👤</span>Client</button>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="portal-form active" id="form-admin">
+        <div class="form-header">
+          <div class="portal-badge badge-admin">👑 VEXEX Super Admin</div>
+          <div class="form-title">Platform Control Center</div>
+          <div class="form-sub">Full access to all companies, analytics & revenue</div>
+        </div>
+        <div class="form-group"><label class="form-label">Admin Email</label><input class="form-input" type="email" value="admin@vexex.in" placeholder="admin@vexex.in"></div>
+        <div class="form-group"><label class="form-label">Master Password</label><input class="form-input" type="password" value="••••••••" placeholder="••••••••"></div>
+        <button class="btn-login gold" onclick="loginAs('admin')">🚀 Access Control Center</button>
+        <div class="quick-fill"><span class="quick-fill-label">Quick fill:</span><div class="quick-credentials"><span class="qc-chip" onclick="quickLogin('admin')">Demo Admin</span></div></div>
+      </div>
+
+      <!-- OWNER -->
+      <div class="portal-form" id="form-owner">
+        <div class="form-header">
+          <div class="portal-badge badge-owner">🏢 Company Owner</div>
+          <div class="form-title">Business Dashboard</div>
+          <div class="form-sub">Manage your interior design company</div>
+        </div>
+        <div class="form-group"><label class="form-label">Owner Email</label><input class="form-input" type="email" value="owner@eliteinteriors.in" placeholder="owner@company.in"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" value="••••••••" placeholder="••••••••"></div>
+        <button class="btn-login" onclick="loginAs('owner')">Enter Dashboard</button>
+        <div class="quick-fill"><span class="quick-fill-label">Quick fill:</span><div class="quick-credentials"><span class="qc-chip" onclick="quickLogin('owner')">Elite Interiors</span></div></div>
+      </div>
+
+      <!-- DESIGNER -->
+      <div class="portal-form" id="form-designer">
+        <div class="form-header">
+          <div class="portal-badge badge-designer">🎨 Designer</div>
+          <div class="form-title">Design Studio</div>
+          <div class="form-sub">Upload, manage & get designs approved</div>
+        </div>
+        <div class="form-group"><label class="form-label">Designer Email</label><input class="form-input" type="email" value="priya.designer@eliteinteriors.in" placeholder="designer@company.in"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" value="••••••••" placeholder="••••••••"></div>
+        <button class="btn-login" onclick="loginAs('designer')">Open Studio</button>
+      </div>
+
+      <!-- ENGINEER -->
+      <div class="portal-form" id="form-engineer">
+        <div class="form-header">
+          <div class="portal-badge badge-engineer">🔧 Site Engineer</div>
+          <div class="form-title">Site Operations</div>
+          <div class="form-sub">Manage on-site progress and reports</div>
+        </div>
+        <div class="form-group"><label class="form-label">Engineer Email</label><input class="form-input" type="email" value="rajan@eliteinteriors.in" placeholder="engineer@company.in"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" value="••••••••" placeholder="••••••••"></div>
+        <button class="btn-login" onclick="loginAs('engineer')">Access Site Portal</button>
+      </div>
+
+      <!-- CLIENT -->
+      <div class="portal-form" id="form-client">
+        <div class="form-header">
+          <div class="portal-badge badge-client">👤 Client</div>
+          <div class="form-title">My Project Portal</div>
+          <div class="form-sub">Track progress, approve designs & manage payments</div>
+        </div>
+        <div class="form-group"><label class="form-label">Client Email</label><input class="form-input" type="email" value="suresh.kumar@gmail.com" placeholder="your@email.com"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" value="••••••••" placeholder="••••••••"></div>
+        <button class="btn-login" onclick="loginAs('client')">View My Project</button>
+        <div class="quick-fill"><span class="quick-fill-label">Demo client:</span><div class="quick-credentials"><span class="qc-chip" onclick="quickLogin('client')">Suresh Kumar</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SHELL ==================== -->
+<div id="appShell" class="screen">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">IF</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">InteriorFlow</div>
+        <div class="sidebar-brand-sub">by VEXEX</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav" id="sidebarNav">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card" id="userCard">
+        <div class="user-avatar" id="userAvatar">AD</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Admin User</div>
+          <div class="user-role" id="userRole">Super Admin</div>
+        </div>
+      </div>
+      <div class="logout-btn" onclick="logout()">⬅ Logout</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-search">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Search projects, clients, leads...">
+      </div>
+      <div class="topbar-actions">
+        <div class="live-indicator"><div class="live-dot"></div>Live</div>
+        <div class="topbar-btn" onclick="toggleNotif()">🔔<span class="notif-dot"></span></div>
+        <div class="topbar-btn" onclick="openSettings()">⚙️</div>
+      </div>
+    </div>
+
+    <div class="page-content" id="pageContent">
+      <!-- Pages rendered here -->
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <span class="notif-title">Notifications</span>
+      <span class="tag tag-teal">8 New</span>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:var(--teal-dim)">💬</div>
+      <div class="notif-text"><div class="notif-msg">Suresh Kumar approved Living Room design v3</div><div class="notif-time">5 min ago</div></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:var(--gold-dim)">💰</div>
+      <div class="notif-text"><div class="notif-msg">Invoice #INV-2847 payment received ₹2,45,000</div><div class="notif-time">18 min ago</div></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:rgba(251,146,60,0.15)">🔧</div>
+      <div class="notif-text"><div class="notif-msg">Site update: Sharma Villa – 72% complete</div><div class="notif-time">45 min ago</div></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:rgba(167,139,250,0.15)">🎨</div>
+      <div class="notif-text"><div class="notif-msg">New lead: Anjali Mehta (3BHK Bandra)</div><div class="notif-time">1 hr ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:rgba(34,197,94,0.1)">✅</div>
+      <div class="notif-text"><div class="notif-msg">Project Kapoor Penthouse – Milestone achieved</div><div class="notif-time">2 hr ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:rgba(248,113,113,0.1)">⚠️</div>
+      <div class="notif-text"><div class="notif-msg">Material request pending approval: Italian Marble 200sqft</div><div class="notif-time">3 hr ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--teal-dim)">📋</div>
+      <div class="notif-text"><div class="notif-msg">Quotation sent to Priya Nair – ₹18,50,000</div><div class="notif-time">5 hr ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:var(--gold-dim)">⭐</div>
+      <div class="notif-text"><div class="notif-msg">5-star review from completed Gupta Residence project</div><div class="notif-time">Yesterday</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Modal</div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== DATA ====================
+const DEMO_DATA = {
+  leads: [
+    { id:'L001', name:'Suresh Kumar', phone:'+91 98765 43210', email:'suresh@gmail.com', location:'Bandra West, Mumbai', sqft:2400, type:'3BHK', budget:'₹18-22L', source:'Instagram', status:'Hot', assignedTo:'Priya S.', date:'2026-06-02', score:92 },
+    { id:'L002', name:'Anjali Mehta', phone:'+91 87654 32109', email:'anjali.mehta@yahoo.com', location:'Koramangala, Bangalore', sqft:3200, type:'4BHK Villa', budget:'₹35-40L', source:'Google Ads', status:'Warm', assignedTo:'Rahul D.', date:'2026-06-04', score:78 },
+    { id:'L003', name:'Ravi Kapoor', phone:'+91 76543 21098', email:'rkapoor@hotmail.com', location:'Jubilee Hills, Hyderabad', sqft:5000, type:'Penthouse', budget:'₹55-65L', source:'Referral', status:'Hot', assignedTo:'Neha K.', date:'2026-06-01', score:95 },
+    { id:'L004', name:'Pooja Sharma', phone:'+91 65432 10987', email:'pooja.sharma@gmail.com', location:'Andheri East, Mumbai', sqft:1100, type:'1BHK', budget:'₹8-10L', source:'WhatsApp', status:'Cold', assignedTo:'Arjun M.', date:'2026-05-28', score:45 },
+    { id:'L005', name:'Vikram Singh', phone:'+91 54321 09876', email:'vikram.singh@gmail.com', location:'Sector 62, Noida', sqft:1800, type:'2BHK', budget:'₹12-15L', source:'JustDial', status:'Warm', assignedTo:'Priya S.', date:'2026-06-03', score:67 },
+    { id:'L006', name:'Deepa Nair', phone:'+91 43210 98765', email:'deepa.nair@gmail.com', location:'Powai, Mumbai', sqft:2800, type:'3BHK Premium', budget:'₹28-32L', source:'Instagram', status:'Hot', assignedTo:'Rahul D.', date:'2026-06-05', score:88 },
+    { id:'L007', name:'Amit Joshi', phone:'+91 32109 87654', email:'amitjoshi@rediffmail.com', location:'HSR Layout, Bangalore', sqft:1500, type:'2BHK', budget:'₹10-14L', source:'Facebook', status:'Warm', assignedTo:'Neha K.', date:'2026-05-30', score:62 },
+    { id:'L008', name:'Kavita Reddy', phone:'+91 21098 76543', email:'k.reddy@gmail.com', location:'Gachibowli, Hyderabad', sqft:4200, type:'Villa', budget:'₹48-55L', source:'Referral', status:'Hot', assignedTo:'Arjun M.', date:'2026-06-05', score:91 },
+  ],
+  projects: [
+    { id:'P001', name:'Sharma Villa Renovation', client:'Suresh Kumar', type:'Villa', location:'Bandra West', value:'₹22,50,000', progress:72, status:'Active', designer:'Priya S.', engineer:'Rajan K.', startDate:'2026-03-15', endDate:'2026-07-15', phase:'Flooring & Tiling' },
+    { id:'P002', name:'Kapoor Penthouse', client:'Ravi Kapoor', type:'Penthouse', location:'Jubilee Hills', value:'₹58,00,000', progress:45, status:'Active', designer:'Neha K.', engineer:'Sunil M.', startDate:'2026-04-01', endDate:'2026-09-30', phase:'Electrical & Plumbing' },
+    { id:'P003', name:'Mehta Residence 4BHK', client:'Anjali Mehta', type:'Apartment', location:'Koramangala', value:'₹35,80,000', progress:88, status:'Active', designer:'Rahul D.', engineer:'Rajan K.', startDate:'2026-01-10', endDate:'2026-06-30', phase:'Final Furnishing' },
+    { id:'P004', name:'Reddy Villa Phase 2', client:'Kavita Reddy', type:'Villa', location:'Gachibowli', value:'₹48,00,000', progress:23, status:'Active', designer:'Priya S.', engineer:'Sunil M.', startDate:'2026-05-01', endDate:'2026-11-15', phase:'Foundation & Walls' },
+    { id:'P005', name:'Joshi 2BHK Compact', client:'Amit Joshi', type:'Apartment', location:'HSR Layout', value:'₹12,40,000', progress:95, status:'Active', designer:'Neha K.', engineer:'Rajan K.', startDate:'2026-02-15', endDate:'2026-06-15', phase:'Handover Prep' },
+    { id:'P006', name:'Singh Noida Flat', client:'Vikram Singh', type:'Apartment', location:'Sector 62', value:'₹14,20,000', progress:55, status:'Active', designer:'Arjun M.', engineer:'Sunil M.', startDate:'2026-03-20', endDate:'2026-07-20', phase:'Carpentry Works' },
+  ],
+  quotations: [
+    { id:'Q001', client:'Suresh Kumar', project:'3BHK Bandra West', rooms:['Living Room','Master Bedroom','Kitchen'], sqft:2400, baseAmt:'₹16,80,000', gst:'₹3,02,400', total:'₹19,82,400', status:'Approved', date:'2026-05-20' },
+    { id:'Q002', client:'Anjali Mehta', project:'4BHK Villa Koramangala', rooms:['All Rooms'], sqft:3200, baseAmt:'₹30,40,000', gst:'₹5,47,200', total:'₹35,87,200', status:'Approved', date:'2026-04-15' },
+    { id:'Q003', client:'Priya Nair', project:'2BHK Powai', rooms:['Living Room','Kitchen'], sqft:1100, baseAmt:'₹7,80,000', gst:'₹1,40,400', total:'₹9,20,400', status:'Pending', date:'2026-06-05' },
+    { id:'Q004', client:'Ravi Kapoor', project:'Penthouse Jubilee Hills', rooms:['All Rooms + Terrace'], sqft:5000, baseAmt:'₹49,00,000', gst:'₹8,82,000', total:'₹57,82,000', status:'Approved', date:'2026-03-28' },
+    { id:'Q005', client:'Neha Singh', project:'Office Space Noida', rooms:['Reception','Cabins'], sqft:2800, baseAmt:'₹22,40,000', gst:'₹4,03,200', total:'₹26,43,200', status:'Revision', date:'2026-06-01' },
+  ],
+  materials: [
+    { id:'M001', name:'Italian Marble', vendor:'Raj Stones Pvt Ltd', qty:'200 sqft', unitPrice:'₹850', total:'₹1,70,000', project:'Sharma Villa', status:'Delivered', eta:'2026-06-08' },
+    { id:'M002', name:'Modular Kitchen Set', vendor:'Häfele India', qty:'1 Unit', unitPrice:'₹3,20,000', total:'₹3,20,000', project:'Kapoor Penthouse', status:'Ordered', eta:'2026-06-20' },
+    { id:'M003', name:'Teak Wood Paneling', vendor:'Kerala Wood Traders', qty:'450 sqft', unitPrice:'₹420', total:'₹1,89,000', project:'Mehta Residence', status:'In Transit', eta:'2026-06-12' },
+    { id:'M004', name:'False Ceiling Material', vendor:'Armstrong Ceilings', qty:'300 sqft', unitPrice:'₹180', total:'₹54,000', project:'Joshi 2BHK', status:'Delivered', eta:'2026-06-05' },
+    { id:'M005', name:'Sanitary Fittings', vendor:'Kohler India', qty:'1 Set', unitPrice:'₹85,000', total:'₹85,000', project:'Reddy Villa', status:'Pending', eta:'2026-06-25' },
+  ],
+  workers: [
+    { id:'W001', name:'Ramesh Patel', role:'Carpenter', site:'Sharma Villa', checkedIn:true, time:'08:15 AM', attendance:'96%', phone:'+91 98001 23456' },
+    { id:'W002', name:'Suresh Yadav', role:'Electrician', site:'Kapoor Penthouse', checkedIn:true, time:'08:45 AM', attendance:'91%', phone:'+91 97002 34567' },
+    { id:'W003', name:'Mohammed Rafiq', role:'Plumber', site:'Mehta Residence', checkedIn:false, time:'–', attendance:'84%', phone:'+91 96003 45678' },
+    { id:'W004', name:'Shankar Kumar', role:'Tiler', site:'Sharma Villa', checkedIn:true, time:'07:55 AM', attendance:'98%', phone:'+91 95004 56789' },
+    { id:'W005', name:'Arjun Thakur', role:'Painter', site:'Joshi 2BHK', checkedIn:true, time:'09:10 AM', attendance:'88%', phone:'+91 94005 67890' },
+    { id:'W006', name:'Dinesh Reddy', role:'Civil Engineer', site:'Reddy Villa', checkedIn:false, time:'–', attendance:'79%', phone:'+91 93006 78901' },
+  ],
+  invoices: [
+    { id:'INV-2847', client:'Suresh Kumar', project:'Sharma Villa', amount:'₹2,45,000', status:'Paid', date:'2026-06-01', due:'2026-06-10' },
+    { id:'INV-2846', client:'Ravi Kapoor', project:'Kapoor Penthouse', amount:'₹5,80,000', status:'Paid', date:'2026-05-28', due:'2026-06-07' },
+    { id:'INV-2845', client:'Anjali Mehta', project:'Mehta Residence', amount:'₹3,58,000', status:'Pending', date:'2026-05-25', due:'2026-06-05' },
+    { id:'INV-2844', client:'Kavita Reddy', project:'Reddy Villa', amount:'₹4,80,000', status:'Overdue', date:'2026-05-15', due:'2026-05-30' },
+    { id:'INV-2843', client:'Amit Joshi', project:'Joshi 2BHK', amount:'₹1,24,000', status:'Paid', date:'2026-06-03', due:'2026-06-12' },
+  ],
+  designs: [
+    { id:'D001', name:'Sharma Villa – Living Room v3', type:'3D Render', project:'Sharma Villa', status:'Approved', uploadedBy:'Priya S.', date:'2026-06-01', emoji:'🛋️' },
+    { id:'D002', name:'Kapoor – Master Suite Concept', type:'Concept Board', project:'Kapoor Penthouse', status:'Pending Review', uploadedBy:'Neha K.', date:'2026-06-04', emoji:'🛏️' },
+    { id:'D003', name:'Mehta Kitchen 3D v2', type:'3D Render', project:'Mehta Residence', status:'Revision Requested', uploadedBy:'Rahul D.', date:'2026-06-02', emoji:'🍳' },
+    { id:'D004', name:'Reddy Villa Exterior', type:'CAD Drawing', project:'Reddy Villa', status:'Approved', uploadedBy:'Priya S.', date:'2026-05-30', emoji:'🏡' },
+    { id:'D005', name:'Joshi Modular Wardrobe', type:'Shop Drawing', project:'Joshi 2BHK', status:'Approved', uploadedBy:'Arjun M.', date:'2026-05-28', emoji:'🚪' },
+    { id:'D006', name:'Kapoor Terrace Garden', type:'Landscape Plan', project:'Kapoor Penthouse', status:'Draft', uploadedBy:'Neha K.', date:'2026-06-05', emoji:'🌿' },
+  ],
+  companies: [
+    { id:'C001', name:'Elite Interiors Pvt Ltd', city:'Mumbai', plan:'Enterprise', projects:18, revenue:'₹2.8Cr', status:'Active', since:'2023-01-15' },
+    { id:'C002', name:'Luxe Design Studio', city:'Bangalore', plan:'Professional', projects:11, revenue:'₹1.4Cr', status:'Active', since:'2023-06-20' },
+    { id:'C003', name:'Royal Homes Interior', city:'Delhi', plan:'Professional', projects:8, revenue:'₹95L', status:'Active', since:'2024-02-10' },
+    { id:'C004', name:'Coastal Designs Kochi', city:'Kochi', plan:'Starter', projects:4, revenue:'₹32L', status:'Active', since:'2024-09-05' },
+    { id:'C005', name:'ModernSpace Hyderabad', city:'Hyderabad', plan:'Enterprise', projects:22, revenue:'₹3.2Cr', status:'Active', since:'2022-11-18' },
+  ],
+};
+
+// ==================== STATE ====================
+let currentRole = 'admin';
+let currentModule = 'dashboard';
+let notifOpen = false;
+let charts = {};
+
+// ==================== NAV CONFIG ====================
+const NAV = {
+  admin: [
+    { section:'PLATFORM' },
+    { id:'dashboard', icon:'📊', label:'Overview Dashboard' },
+    { id:'companies', icon:'🏢', label:'Companies', badge:'87' },
+    { id:'revenue', icon:'💰', label:'Revenue & Plans' },
+    { id:'analytics', icon:'📈', label:'Platform Analytics' },
+    { section:'MANAGEMENT' },
+    { id:'users', icon:'👥', label:'User Management' },
+    { id:'subscriptions', icon:'💳', label:'Subscriptions' },
+    { id:'ai', icon:'🤖', label:'AI Assistant' },
+    { section:'SYSTEM' },
+    { id:'settings', icon:'⚙️', label:'Settings' },
+  ],
+  owner: [
+    { section:'OVERVIEW' },
+    { id:'dashboard', icon:'🏠', label:'Business Dashboard' },
+    { id:'leads', icon:'🎯', label:'Lead CRM', badge:'12' },
+    { id:'projects', icon:'📐', label:'Projects' },
+    { id:'quotations', icon:'📋', label:'Quotations' },
+    { section:'OPERATIONS' },
+    { id:'approvals', icon:'✅', label:'Approvals', badge:'3' },
+    { id:'materials', icon:'📦', label:'Procurement' },
+    { id:'workers', icon:'👷', label:'Attendance' },
+    { section:'FINANCE' },
+    { id:'finance', icon:'💵', label:'Financial' },
+    { id:'ai', icon:'🤖', label:'AI Assistant' },
+    { id:'settings', icon:'⚙️', label:'Settings' },
+  ],
+  designer: [
+    { section:'STUDIO' },
+    { id:'dashboard', icon:'🎨', label:'My Studio' },
+    { id:'designs', icon:'🖼️', label:'Design Library' },
+    { id:'approvals', icon:'✅', label:'Approvals', badge:'3' },
+    { id:'projects', icon:'📐', label:'Projects' },
+    { section:'TOOLS' },
+    { id:'ai', icon:'🤖', label:'AI Assistant' },
+    { id:'settings', icon:'⚙️', label:'Settings' },
+  ],
+  engineer: [
+    { section:'SITE OPS' },
+    { id:'dashboard', icon:'🔧', label:'Site Dashboard' },
+    { id:'siteprogress', icon:'🏗️', label:'Progress Reports' },
+    { id:'workers', icon:'👷', label:'Worker Attendance' },
+    { id:'materials', icon:'📦', label:'Material Requests' },
+    { section:'TASKS' },
+    { id:'projects', icon:'📐', label:'My Projects' },
+    { id:'ai', icon:'🤖', label:'AI Assistant' },
+    { id:'settings', icon:'⚙️', label:'Settings' },
+  ],
+  client: [
+    { section:'MY PROJECT' },
+    { id:'dashboard', icon:'🏠', label:'Project Overview' },
+    { id:'approvals', icon:'✅', label:'Design Approvals', badge:'2' },
+    { id:'siteprogress', icon:'🏗️', label:'Site Progress' },
+    { section:'FINANCE' },
+    { id:'invoices', icon:'🧾', label:'Invoices' },
+    { section:'SUPPORT' },
+    { id:'ai', icon:'💬', label:'Chat with Team' },
+    { id:'settings', icon:'⚙️', label:'My Account' },
+  ],
+};
+
+const ROLE_INFO = {
+  admin: { name: 'Vivek Sharma', role: 'Super Admin', initials: 'VS' },
+  owner: { name: 'Rajesh Nair', role: 'Elite Interiors', initials: 'RN' },
+  designer: { name: 'Priya Subramaniam', role: 'Sr. Designer', initials: 'PS' },
+  engineer: { name: 'Rajan Kumar', role: 'Site Engineer', initials: 'RK' },
+  client: { name: 'Suresh Kumar', role: 'Client', initials: 'SK' },
+};
+
+// ==================== LOGIN ====================
+function switchPortal(role) {
+  document.querySelectorAll('.ptab').forEach((t, i) => {
+    const roles = ['admin','owner','designer','engineer','client'];
+    t.classList.toggle('active', roles[i] === role);
+  });
+  document.querySelectorAll('.portal-form').forEach(f => f.classList.remove('active'));
+  document.getElementById('form-'+role).classList.add('active');
+}
+
+function quickLogin(role) { loginAs(role); }
+
+function loginAs(role) {
+  currentRole = role;
+  document.getElementById('loginPortal').classList.remove('active');
+  document.getElementById('appShell').classList.add('active');
+  buildNav();
+  const info = ROLE_INFO[role];
+  document.getElementById('userAvatar').textContent = info.initials;
+  document.getElementById('userName').textContent = info.name;
+  document.getElementById('userRole').textContent = info.role;
+  navigateTo('dashboard');
+  showToast('✅', `Welcome back, ${info.name.split(' ')[0]}!`, 'success');
+}
+
+function logout() {
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('loginPortal').classList.add('active');
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} });
+  charts = {};
+}
+
+// ==================== NAV BUILD ====================
+function buildNav() {
+  const nav = NAV[currentRole];
+  const container = document.getElementById('sidebarNav');
+  container.innerHTML = '';
+  nav.forEach(item => {
+    if (item.section) {
+      const el = document.createElement('div');
+      el.className = 'nav-section-label';
+      el.textContent = item.section;
+      container.appendChild(el);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'nav-item';
+      el.dataset.id = item.id;
+      el.onclick = () => navigateTo(item.id);
+      el.innerHTML = `<span class="nav-icon">${item.icon}</span><span class="nav-label">${item.label}</span>${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}`;
+      container.appendChild(el);
+    }
+  });
+}
+
+function navigateTo(id) {
+  currentModule = id;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.id === id));
+  const titles = {
+    dashboard:'Dashboard', leads:'Lead CRM', projects:'Projects', quotations:'Quotations',
+    approvals:'Design Approvals', materials:'Material Procurement', workers:'Worker Attendance',
+    finance:'Financial Dashboard', ai:'AI Assistant', settings:'Settings', companies:'Companies',
+    revenue:'Revenue & Plans', analytics:'Platform Analytics', users:'User Management',
+    subscriptions:'Subscriptions', siteprogress:'Site Progress', designs:'Design Library',
+    invoices:'Invoices & Payments'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+  renderPage(id);
+  if (notifOpen) toggleNotif();
+}
+
+// ==================== RENDER PAGES ====================
+function renderPage(id) {
+  const pc = document.getElementById('pageContent');
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} });
+  charts = {};
+  
+  const renderers = {
+    dashboard: renderDashboard,
+    leads: renderLeads,
+    projects: renderProjects,
+    quotations: renderQuotations,
+    approvals: renderApprovals,
+    materials: renderMaterials,
+    workers: renderWorkers,
+    finance: renderFinance,
+    ai: renderAI,
+    settings: renderSettings,
+    companies: renderCompanies,
+    revenue: renderRevenue,
+    analytics: renderAnalytics,
+    users: renderUsers,
+    subscriptions: renderSubscriptions,
+    siteprogress: renderSiteProgress,
+    designs: renderDesigns,
+    invoices: renderInvoices,
+  };
+  
+  (renderers[id] || renderDashboard)(pc);
+  setTimeout(() => initCharts(id), 50);
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(pc) {
+  if (currentRole === 'admin') {
+    pc.innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Platform Overview <span class="tag tag-gold">VEXEX Admin</span></div>
+        <div class="page-sub">All companies • Live data • ${new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn btn-outline btn-sm">📥 Export Report</button>
+        <button class="btn btn-gold btn-sm" onclick="showToast('➕','New Company added successfully','success')">+ Add Company</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card gold">
+        <div class="stat-icon gold">🏢</div>
+        <div class="stat-value">87</div>
+        <div class="stat-label">Active Companies</div>
+        <span class="stat-change up">↑ 12 this month</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">📐</div>
+        <div class="stat-value">1,247</div>
+        <div class="stat-label">Total Projects</div>
+        <span class="stat-change up">↑ 8.4%</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">💰</div>
+        <div class="stat-value">₹4.2Cr</div>
+        <div class="stat-label">Platform Revenue</div>
+        <span class="stat-change up">↑ 23.5%</span>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">👥</div>
+        <div class="stat-value">4,820</div>
+        <div class="stat-label">Total Users</div>
+        <span class="stat-change up">↑ 340 new</span>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon orange">🎯</div>
+        <div class="stat-value">12,450</div>
+        <div class="stat-label">Leads Managed</div>
+        <span class="stat-change up">↑ 15.2%</span>
+      </div>
+    </div>
+    <div class="grid-60-40">
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="card-title">Platform Revenue (MRR)</div>
+          <div class="card-actions"><span class="tag tag-green"><span class="live-dot" style="width:5px;height:5px;background:#4ADE80;border-radius:50%;display:inline-block;margin-right:4px;"></span>Live</span></div>
+        </div>
+        <div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartRevMRR"></canvas></div></div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Plan Distribution</div></div>
+        <div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartPlanDist"></canvas></div></div>
+      </div>
+    </div>
+    <div class="glass-card">
+      <div class="card-header">
+        <div class="card-title">Top Companies by Revenue</div>
+        <button class="btn btn-ghost btn-sm" onclick="navigateTo('companies')">View All</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>Company</th><th>Plan</th><th>Projects</th><th>Revenue</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+          ${DEMO_DATA.companies.map(c=>`<tr>
+            <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar av-teal">${c.name[0]}</div><div><div style="font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text-dim)">${c.city}</div></div></div></td>
+            <td><span class="tag ${c.plan==='Enterprise'?'tag-gold':c.plan==='Professional'?'tag-teal':'tag-gray'}">${c.plan}</span></td>
+            <td>${c.projects}</td>
+            <td style="font-weight:600;color:var(--teal)">${c.revenue}</td>
+            <td><span class="tag tag-green">Active</span></td>
+            <td><button class="btn btn-ghost btn-xs" onclick="showToast('👁️','Viewing ${c.name}','info')">View</button></td>
+          </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } else if (currentRole === 'owner') {
+    pc.innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Business Dashboard</div>
+        <div class="page-sub">Elite Interiors Pvt Ltd • June 2026</div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn btn-outline btn-sm">📊 Monthly Report</button>
+        <button class="btn btn-primary btn-sm" onclick="navigateTo('projects')">+ New Project</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon teal">🎯</div>
+        <div class="stat-value">150</div>
+        <div class="stat-label">Total Leads</div>
+        <span class="stat-change up">↑ 18 this week</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">📐</div>
+        <div class="stat-value">45</div>
+        <div class="stat-label">Active Projects</div>
+        <span class="stat-change up">↑ 5 new</span>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon gold">📋</div>
+        <div class="stat-value">23</div>
+        <div class="stat-label">Pending Quotations</div>
+        <span class="stat-change down">↓ 2 urgent</span>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">💰</div>
+        <div class="stat-value">₹2.8Cr</div>
+        <div class="stat-label">Annual Revenue</div>
+        <span class="stat-change up">↑ 34.2%</span>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon orange">⭐</div>
+        <div class="stat-value">4.8/5</div>
+        <div class="stat-label">Client Rating</div>
+        <span class="stat-change up">↑ 0.2 pts</span>
+      </div>
+    </div>
+    <div class="grid-60-40">
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Monthly Revenue Trend</div><span class="tag tag-teal">2026</span></div>
+        <div class="card-body"><div class="chart-container" style="height:200px"><canvas id="chartRevTrend"></canvas></div></div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Lead Sources</div></div>
+        <div class="card-body"><div class="chart-container" style="height:200px"><canvas id="chartLeadSrc"></canvas></div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Active Projects</div><button class="btn btn-ghost btn-sm" onclick="navigateTo('projects')">View All</button></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+        ${DEMO_DATA.projects.slice(0,4).map(p=>`
+          <div class="project-card" style="padding:14px">
+            <div class="project-card-header">
+              <div><div class="project-name">${p.name}</div><div class="project-client">${p.client} • ${p.location}</div></div>
+              <span class="tag tag-teal">${p.phase}</span>
+            </div>
+            <div class="project-progress">
+              <div class="project-progress-header"><span class="project-progress-label">Progress</span><span class="project-progress-val">${p.progress}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+            </div>
+            <div class="project-footer"><span style="font-size:12px;color:var(--text-dim)">${p.value}</span><span class="tag tag-green">Active</span></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Team Performance</div></div>
+        <div class="card-body">
+          <div class="chart-container" style="height:180px"><canvas id="chartTeamPerf"></canvas></div>
+          <div style="margin-top:16px">
+          ${[{n:'Priya S.',r:'Designer',t:92},{n:'Rahul D.',r:'Designer',t:87},{n:'Rajan K.',r:'Engineer',t:94},{n:'Neha K.',r:'Designer',t:89}].map(m=>`
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div class="avatar av-teal" style="flex-shrink:0">${m.n[0]}</div>
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;font-weight:600">${m.n}</span>
+                  <span style="font-size:11px;color:var(--teal)">${m.t}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${m.t}%"></div></div>
+              </div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  } else if (currentRole === 'designer') {
+    pc.innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Design Studio <span class="tag tag-purple">Sr. Designer</span></div>
+        <div class="page-sub">Priya Subramaniam • 6 active projects</div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn btn-primary btn-sm" onclick="showUploadModal()">📤 Upload Design</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card purple">
+        <div class="stat-icon purple">🖼️</div>
+        <div class="stat-value">47</div>
+        <div class="stat-label">Total Designs</div>
+        <span class="stat-change up">↑ 5 this week</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-value">38</div>
+        <div class="stat-label">Approved Designs</div>
+        <span class="stat-change up">↑ 80.8%</span>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon gold">⏳</div>
+        <div class="stat-value">6</div>
+        <div class="stat-label">Awaiting Approval</div>
+        <span class="stat-change down">↓ 2 urgent</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">🔄</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Revisions Needed</div>
+        <span class="stat-change up">Action needed</span>
+      </div>
+    </div>
+    <div class="glass-card" style="margin-bottom:20px">
+      <div class="card-header"><div class="card-title">Recent Designs</div><button class="btn btn-ghost btn-sm" onclick="navigateTo('designs')">All Designs</button></div>
+      <div class="card-body">
+        <div class="design-grid">
+        ${DEMO_DATA.designs.map(d=>`
+          <div class="design-thumb" onclick="showToast('🖼️','Opening ${d.name}','info')">
+            <div class="design-preview" style="background:linear-gradient(135deg,#1a2030,#0d1520)">${d.emoji}</div>
+            <div class="design-info">
+              <div class="design-name">${d.name.split('–')[1]||d.name}</div>
+              <div class="design-type"><span class="tag ${d.status==='Approved'?'tag-green':d.status==='Pending Review'?'tag-gold':d.status==='Revision Requested'?'tag-red':'tag-gray'} " style="font-size:9px">${d.status}</span></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  } else if (currentRole === 'engineer') {
+    pc.innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">Site Operations <span class="tag tag-orange">Engineer</span></div>
+        <div class="page-sub">Rajan Kumar • 3 active sites</div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn btn-primary btn-sm" onclick="navigateTo('siteprogress')">📸 Update Site</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card orange">
+        <div class="stat-icon orange">🏗️</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Active Sites</div>
+        <span class="stat-change up">All on schedule</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-value">28</div>
+        <div class="stat-label">Tasks Completed</div>
+        <span class="stat-change up">↑ 8 today</span>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon gold">👷</div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Workers Today</div>
+        <span class="stat-change up">85% present</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">📦</div>
+        <div class="stat-value">5</div>
+        <div class="stat-label">Pending Requests</div>
+        <span class="stat-change down">↓ Need approval</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">My Sites Progress</div></div>
+        <div class="card-body">
+          ${DEMO_DATA.projects.filter((_,i)=>i<3).map(p=>`
+          <div style="margin-bottom:18px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <div>
+                <div style="font-size:13px;font-weight:600">${p.name}</div>
+                <div style="font-size:11px;color:var(--text-dim)">${p.phase}</div>
+              </div>
+              <span style="font-size:14px;font-weight:700;color:var(--teal)">${p.progress}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Today's Attendance</div></div>
+        <div class="card-body">
+          ${DEMO_DATA.workers.slice(0,4).map(w=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="width:8px;height:8px;border-radius:50%;background:${w.checkedIn?'#4ADE80':'#F87171'};flex-shrink:0"></div>
+            <div class="avatar av-teal avatar-sm">${w.name[0]}</div>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:600">${w.name}</div>
+              <div style="font-size:10px;color:var(--text-dim)">${w.role} • ${w.site}</div>
+            </div>
+            <span style="font-size:11px;color:${w.checkedIn?'#4ADE80':'var(--text-muted)'}">${w.checkedIn?w.time:'Absent'}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  } else if (currentRole === 'client') {
+    const project = DEMO_DATA.projects[0];
+    pc.innerHTML = `
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-title">My Project <span class="tag tag-green">Active</span></div>
+        <div class="page-sub">Sharma Villa Renovation • Bandra West, Mumbai</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-icon green">📐</div>
+        <div class="stat-value">72%</div>
+        <div class="stat-label">Project Progress</div>
+        <span class="stat-change up">↑ 8% this week</span>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon gold">📅</div>
+        <div class="stat-value">38</div>
+        <div class="stat-label">Days to Completion</div>
+        <span class="stat-change up">On schedule</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">✅</div>
+        <div class="stat-value">2</div>
+        <div class="stat-label">Pending Approvals</div>
+        <span class="stat-change down">Action needed</span>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">💰</div>
+        <div class="stat-value">₹22.5L</div>
+        <div class="stat-label">Project Value</div>
+        <span class="stat-change up">₹18.2L paid</span>
+      </div>
+    </div>
+    <div class="glass-card" style="margin-bottom:20px">
+      <div class="card-header"><div class="card-title">Project Timeline</div><span class="tag tag-teal">On Track</span></div>
+      <div class="card-body">
+        <div class="timeline">
+          ${[{t:'Planning & Design',d:'Mar 15 – Apr 5',s:'done'},{t:'Demolition & Civil Work',d:'Apr 6 – Apr 25',s:'done'},{t:'Electrical & Plumbing',d:'Apr 26 – May 20',s:'done'},{t:'Flooring & Tiling',d:'May 21 – Jun 25',s:'active'},{t:'Carpentry & Furniture',d:'Jun 26 – Jul 5',s:'pending'},{t:'Final Touches & Handover',d:'Jul 6 – Jul 15',s:'upcoming'}].map(m=>`
+          <div class="timeline-item">
+            <div class="timeline-dot ${m.s==='done'?'done':m.s==='active'?'':m.s==='pending'?'pending':'upcoming'}"></div>
+            <div class="timeline-title">${m.t}</div>
+            <div class="timeline-date">${m.d}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Recent Site Photos</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            ${['🛋️','🪟','🔨','🏗️','🪜','🧱'].map(e=>`
+            <div style="height:80px;background:linear-gradient(135deg,#1a2030,#0d1520);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;border:1px solid var(--border)" onclick="showToast('📸','Viewing site photo','info')">${e}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Payment Summary</div></div>
+        <div class="card-body">
+          ${[{l:'Advance (30%)',a:'₹6,75,000',s:'Paid',c:'green'},{l:'2nd Instalment (40%)',a:'₹9,00,000',s:'Paid',c:'green'},{l:'3rd Instalment (20%)',a:'₹4,50,000',s:'Paid',c:'green'},{l:'Final Payment (10%)',a:'₹2,25,000',s:'Due Jul 10',c:'gold'}].map(p=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div><div style="font-size:12px;font-weight:600">${p.l}</div></div>
+            <div style="text-align:right">
+              <div style="font-size:13px;font-weight:700">${p.a}</div>
+              <span class="tag tag-${p.c}" style="font-size:9px">${p.s}</span>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+// ==================== LEADS CRM ====================
+function renderLeads(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Lead CRM Pipeline</div>
+      <div class="page-sub">150 total leads • 12 new this week</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-outline btn-sm">📥 Import</button>
+      <button class="btn btn-primary btn-sm" onclick="showAddLeadModal()">+ Add Lead</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">📥</div><div class="stat-value">42</div><div class="stat-label">New Leads</div><span class="stat-change up">↑ 18%</span></div>
+    <div class="stat-card"><div class="stat-icon gold">🔥</div><div class="stat-value">28</div><div class="stat-label">Hot Leads</div><span class="stat-change up">↑ 5 today</span></div>
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">35</div><div class="stat-label">Converted</div><span class="stat-change up">23.3% rate</span></div>
+    <div class="stat-card purple"><div class="stat-icon purple">📱</div><div class="stat-value">18</div><div class="stat-label">WhatsApp Leads</div><span class="stat-change up">↑ 40%</span></div>
+  </div>
+  <div class="pipeline">
+    ${[{col:'New Leads',dot:'#60A5FA',cnt:42,cards:DEMO_DATA.leads.filter((_,i)=>i<3)},{col:'Contacted',dot:'var(--gold)',cnt:31,cards:DEMO_DATA.leads.filter((_,i)=>i>=3&&i<5)},{col:'Site Visit',dot:'var(--teal)',cnt:28,cards:DEMO_DATA.leads.filter((_,i)=>i>=5&&i<7)},{col:'Quotation',dot:'#A78BFA',cnt:19,cards:[]},{col:'Negotiation',dot:'#FB923C',cnt:15,cards:[]},{col:'Converted',dot:'#4ADE80',cnt:15,cards:[]}].map(col=>`
+    <div class="pipeline-col">
+      <div class="pipeline-col-header">
+        <div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${col.dot}"></div><div class="pipeline-col-name">${col.col}</div></div>
+        <span class="pipeline-count">${col.cnt}</span>
+      </div>
+      <div class="pipeline-cards">
+        ${col.cards.map(l=>`
+        <div class="pipeline-card" onclick="showLeadDetail('${l.id}')">
+          <div class="pipeline-card-name">${l.name}</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">${l.location} • ${l.type}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="tag ${l.status==='Hot'?'tag-red':l.status==='Warm'?'tag-gold':'tag-gray'}">${l.status}</span>
+            <span style="font-size:11px;color:var(--teal)">${l.budget}</span>
+          </div>
+        </div>`).join('')}
+        <div style="text-align:center;padding:10px;cursor:pointer;color:var(--text-muted);font-size:11px" onclick="showToast('➕','Add lead to ${col.col}','info')">+ Add card</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="glass-card" style="margin-top:20px">
+    <div class="card-header"><div class="card-title">All Leads</div>
+      <div style="display:flex;gap:8px">
+        <select class="form-input" style="width:140px;padding:6px 10px;font-size:12px"><option>All Status</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
+        <button class="btn btn-ghost btn-sm">📊 Analytics</button>
+      </div>
+    </div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Lead</th><th>Location</th><th>Project Type</th><th>Budget</th><th>Source</th><th>Score</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.leads.map(l=>`<tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar av-teal avatar-sm">${l.name[0]}</div><div><div style="font-weight:600;font-size:13px">${l.name}</div><div style="font-size:10px;color:var(--text-dim)">${l.email}</div></div></div></td>
+          <td style="font-size:12px">${l.location}</td>
+          <td><span class="tag tag-gray">${l.type}</span></td>
+          <td style="font-weight:600;font-size:12px">${l.budget}</td>
+          <td><span class="tag tag-purple" style="font-size:9px">${l.source}</span></td>
+          <td><div style="display:flex;align-items:center;gap:6px"><div class="progress-bar" style="width:50px"><div class="progress-fill ${l.score>=80?'':'gold'}" style="width:${l.score}%"></div></div><span style="font-size:11px;font-weight:600">${l.score}</span></div></td>
+          <td><span class="tag ${l.status==='Hot'?'tag-red':l.status==='Warm'?'tag-gold':'tag-gray'}">${l.status}</span></td>
+          <td><button class="btn btn-ghost btn-xs" onclick="showToast('📞','Calling ${l.name}','info')">📞 Call</button></td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== PROJECTS ====================
+function renderProjects(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Project Management</div>
+      <div class="page-sub">45 active • ₹2.8Cr in execution</div>
+    </div>
+    <div class="page-header-right">
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="showToast('📋','Kanban view','info')">📋 Kanban</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('📅','Timeline view','info')">📅 Timeline</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showToast('➕','New project form opening','info')">+ New Project</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-icon green">🏗️</div><div class="stat-value">45</div><div class="stat-label">Active Projects</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">⏳</div><div class="stat-value">8</div><div class="stat-label">Delayed</div><span class="stat-change down">Needs attention</span></div>
+    <div class="stat-card"><div class="stat-icon teal">✅</div><div class="stat-value">127</div><div class="stat-label">Completed</div><span class="stat-change up">All time</span></div>
+    <div class="stat-card purple"><div class="stat-icon purple">📐</div><div class="stat-value">₹2.8Cr</div><div class="stat-label">In Execution</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-bottom:20px">
+  ${DEMO_DATA.projects.map(p=>`
+    <div class="project-card" onclick="showProjectDetail('${p.id}')">
+      <div class="project-card-header">
+        <div style="flex:1">
+          <div class="project-name">${p.name}</div>
+          <div class="project-client">👤 ${p.client} • 📍 ${p.location}</div>
+        </div>
+        <span class="tag tag-teal" style="font-size:9px">Active</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px">Phase: ${p.phase}</div>
+      <div class="project-progress">
+        <div class="project-progress-header">
+          <span class="project-progress-label">Overall Progress</span>
+          <span class="project-progress-val">${p.progress}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+      </div>
+      <div class="project-footer">
+        <div style="font-size:12px;color:var(--text-dim)">🎨 ${p.designer} • 🔧 ${p.engineer}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--teal)">${p.value}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">Kanban Board — All Phases</div></div>
+    <div class="card-body">
+      <div class="kanban">
+        ${[{t:'Planning',c:'#60A5FA',items:['Client Brief Meeting','Concept Approval','BOQ Finalization']},{t:'Design Phase',c:'#A78BFA',items:['3D Rendering','Drawing Submission','Design Approval']},{t:'In Progress',c:'var(--teal)',items:['Civil Works Active','Electrical Running','Flooring Ongoing']},{t:'QC Check',c:'var(--gold)',items:['Quality Inspection','Client Walkthrough']},{t:'Handover',c:'#4ADE80',items:['Snag List Clear','Keys Handed']}].map(col=>`
+        <div class="kanban-col">
+          <div class="kanban-col-header"><div class="kanban-dot" style="background:${col.c}"></div><div class="kanban-col-title">${col.t}</div><span class="pipeline-count">${col.items.length}</span></div>
+          <div class="kanban-items">
+          ${col.items.map(item=>`
+            <div class="kanban-item">
+              <div class="kanban-item-title">${item}</div>
+              <div class="kanban-item-meta"><div style="display:flex;gap:-4px">${['av-teal','av-purple','av-orange'].slice(0,2).map(c=>`<div class="avatar avatar-sm ${c}" style="margin-left:-4px">P</div>`).join('')}</div><span class="tag tag-teal" style="font-size:9px">Active</span></div>
+            </div>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== QUOTATIONS ====================
+function renderQuotations(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">AI Quotation Generator</div>
+      <div class="page-sub">Create professional quotations in minutes</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showQuotationBuilder()">✨ AI Generate Quote</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">📋</div><div class="stat-value">23</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">89</div><div class="stat-label">Approved</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">💰</div><div class="stat-value">₹3.4Cr</div><div class="stat-label">Quoted Value</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">📈</div><div class="stat-value">62%</div><div class="stat-label">Conversion Rate</div></div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">All Quotations</div>
+      <button class="btn btn-ghost btn-sm" onclick="showToast('📊','Export to Excel','info')">📊 Export</button>
+    </div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Quote ID</th><th>Client</th><th>Project</th><th>Rooms</th><th>Base Amount</th><th>GST</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.quotations.map(q=>`<tr>
+          <td style="font-family:monospace;font-size:12px;color:var(--teal)">${q.id}</td>
+          <td><div style="font-weight:600;font-size:13px">${q.client}</div></td>
+          <td style="font-size:12px;color:var(--text-dim)">${q.project}</td>
+          <td style="font-size:12px">${q.sqft} sqft</td>
+          <td style="font-weight:600">${q.baseAmt}</td>
+          <td style="color:var(--text-dim);font-size:12px">${q.gst}</td>
+          <td style="font-weight:700;color:var(--teal)">${q.total}</td>
+          <td><span class="tag ${q.status==='Approved'?'tag-green':q.status==='Pending'?'tag-gold':'tag-orange'}">${q.status}</span></td>
+          <td style="display:flex;gap:6px;padding:8px 14px">
+            <button class="btn btn-ghost btn-xs" onclick="showToast('📄','Viewing PDF quotation','info')">📄 PDF</button>
+            <button class="btn btn-ghost btn-xs" onclick="showToast('📱','Sent via WhatsApp','success')">📱</button>
+          </td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== APPROVALS ====================
+function renderApprovals(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Client Approval System</div>
+      <div class="page-sub">3 pending approvals • 2 revisions</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showToast('📤','Upload design modal','info')">📤 Upload Design</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+  ${DEMO_DATA.designs.map(d=>`
+    <div class="approval-card">
+      <div class="approval-preview">${d.emoji}</div>
+      <div class="approval-info">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">${d.name}</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">${d.project} • v${Math.floor(Math.random()*3)+1} • ${d.uploadedBy}</div>
+        <span class="tag ${d.status==='Approved'?'tag-green':d.status==='Pending Review'?'tag-gold':d.status==='Revision Requested'?'tag-red':'tag-gray'}">${d.status}</span>
+      </div>
+      <div class="approval-actions">
+        ${d.status==='Pending Review'||d.status==='Draft'?`
+        <button class="btn btn-primary btn-sm" onclick="showToast('✅','Design approved!','success')" style="flex:1">✅ Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="showToast('🔄','Revision requested','warning')" style="flex:1">🔄 Revise</button>
+        `:d.status==='Approved'?`
+        <button class="btn btn-ghost btn-sm" onclick="showToast('📄','Downloading design','info')" style="flex:1">📥 Download</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('💬','Opening comments','info')">💬</button>
+        `:`
+        <button class="btn btn-outline btn-sm" onclick="showToast('📤','Uploading new version','info')" style="flex:1">📤 New Version</button>
+        `}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ==================== MATERIALS ====================
+function renderMaterials(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Material Procurement</div>
+      <div class="page-sub">Vendor management & purchase orders</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showToast('➕','New purchase order','info')">+ Purchase Order</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">📦</div><div class="stat-value">42</div><div class="stat-label">Active Orders</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">⏳</div><div class="stat-value">8</div><div class="stat-label">In Transit</div></div>
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">28</div><div class="stat-label">Delivered</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">💰</div><div class="stat-value">₹48L</div><div class="stat-label">This Month</div></div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">Purchase Orders</div></div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Item</th><th>Vendor</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Project</th><th>ETA</th><th>Status</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.materials.map(m=>`<tr>
+          <td style="font-weight:600">${m.name}</td>
+          <td style="font-size:12px;color:var(--text-dim)">${m.vendor}</td>
+          <td style="font-size:12px">${m.qty}</td>
+          <td>${m.unitPrice}</td>
+          <td style="font-weight:600;color:var(--teal)">${m.total}</td>
+          <td style="font-size:12px">${m.project}</td>
+          <td style="font-size:12px">${m.eta}</td>
+          <td><span class="tag ${m.status==='Delivered'?'tag-green':m.status==='Ordered'?'tag-teal':m.status==='In Transit'?'tag-gold':'tag-gray'}">${m.status}</span></td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== WORKERS ====================
+function renderWorkers(pc) {
+  const now = new Date();
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Worker Attendance</div>
+      <div class="page-sub">${now.toLocaleTimeString('en-IN')} • GPS Verified Check-in</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showToast('📍','GPS check-in recorded','success')">📍 Check In</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">28</div><div class="stat-label">Present Today</div><span class="stat-change up">85%</span></div>
+    <div class="stat-card red"><div class="stat-icon red">❌</div><div class="stat-value">5</div><div class="stat-label">Absent</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">👷</div><div class="stat-value">33</div><div class="stat-label">Total Workers</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">💸</div><div class="stat-value">₹2.8L</div><div class="stat-label">Monthly Payroll</div></div>
+  </div>
+  <div class="glass-card" style="margin-bottom:20px">
+    <div class="card-header"><div class="card-title">Today's Attendance — ${now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}</div>
+      <button class="btn btn-ghost btn-sm" onclick="showToast('📊','Attendance report downloaded','info')">📊 Report</button>
+    </div>
+    <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+      ${DEMO_DATA.workers.map(w=>`
+      <div class="worker-card">
+        <div style="width:10px;height:10px;border-radius:50%;background:${w.checkedIn?'#4ADE80':'#F87171'};flex-shrink:0"></div>
+        <div class="avatar av-teal">${w.name[0]}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600">${w.name}</div>
+          <div style="font-size:11px;color:var(--text-dim)">${w.role} • ${w.site}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;font-weight:600;color:${w.checkedIn?'#4ADE80':'#F87171'}">${w.checkedIn?w.time:'Absent'}</div>
+          <div style="font-size:10px;color:var(--text-dim)">${w.attendance} rate</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ==================== FINANCE ====================
+function renderFinance(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Financial Dashboard</div>
+      <div class="page-sub">Revenue • Expenses • Profit Analysis</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-outline btn-sm">📄 P&L Report</button>
+      <button class="btn btn-primary btn-sm" onclick="showToast('➕','New invoice created','success')">+ Invoice</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card gold"><div class="stat-icon gold">💰</div><div class="stat-value">₹2.8Cr</div><div class="stat-label">Annual Revenue</div><span class="stat-change up">↑ 34.2% YoY</span></div>
+    <div class="stat-card red"><div class="stat-icon red">📤</div><div class="stat-value">₹1.9Cr</div><div class="stat-label">Total Expenses</div><span class="stat-change down">↑ 12% YoY</span></div>
+    <div class="stat-card green"><div class="stat-icon green">📈</div><div class="stat-value">₹90L</div><div class="stat-label">Net Profit</div><span class="stat-change up">32.1% margin</span></div>
+    <div class="stat-card purple"><div class="stat-icon purple">⏳</div><div class="stat-value">₹48L</div><div class="stat-label">Outstanding</div><span class="stat-change down">12 invoices</span></div>
+  </div>
+  <div class="grid-60-40">
+    <div class="glass-card">
+      <div class="card-header"><div class="card-title">Revenue vs Expenses</div><span class="tag tag-teal">2026</span></div>
+      <div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartRevExp"></canvas></div></div>
+    </div>
+    <div class="glass-card">
+      <div class="card-header"><div class="card-title">Expense Breakdown</div></div>
+      <div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartExpBreak"></canvas></div></div>
+    </div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">Recent Invoices</div><button class="btn btn-ghost btn-sm" onclick="navigateTo('invoices')">View All</button></div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Invoice</th><th>Client</th><th>Project</th><th>Amount</th><th>Date</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.invoices.map(i=>`<tr>
+          <td style="font-family:monospace;font-size:12px;color:var(--teal)">${i.id}</td>
+          <td style="font-weight:600">${i.client}</td>
+          <td style="font-size:12px;color:var(--text-dim)">${i.project}</td>
+          <td style="font-weight:700">${i.amount}</td>
+          <td style="font-size:12px">${i.date}</td>
+          <td style="font-size:12px">${i.due}</td>
+          <td><span class="tag ${i.status==='Paid'?'tag-green':i.status==='Pending'?'tag-gold':'tag-red'}">${i.status}</span></td>
+          <td><button class="btn btn-ghost btn-xs" onclick="showToast('📄','Downloading invoice','info')">📄 PDF</button></td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== SITE PROGRESS ====================
+function renderSiteProgress(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Site Progress Portal</div>
+      <div class="page-sub">Daily updates • Photos • Milestones</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showToast('📸','Photo upload ready','info')">📸 Upload Photos</button>
+    </div>
+  </div>
+  ${DEMO_DATA.projects.slice(0,3).map(p=>`
+  <div class="glass-card" style="margin-bottom:16px">
+    <div class="card-header">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="card-title">${p.name}</div>
+          <span class="tag tag-teal">${p.progress}% Complete</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:3px">${p.location} • Engineer: ${p.engineer}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showToast('📋','Full report view','info')">📋 Full Report</button>
+    </div>
+    <div class="card-body">
+      <div class="progress-bar" style="height:8px;margin-bottom:16px"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:10px;letter-spacing:0.06em;text-transform:uppercase">Current Phase</div>
+          <div style="font-size:14px;font-weight:700">${p.phase}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px">Est. completion: ${p.endDate}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:10px;letter-spacing:0.06em;text-transform:uppercase">Recent Photos</div>
+          <div style="display:flex;gap:6px">
+            ${['🏗️','🧱','🔨'].map(e=>`<div style="width:52px;height:52px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer">${e}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`).join('')}`;
+}
+
+// ==================== DESIGNS ====================
+function renderDesigns(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Design Asset Library</div>
+      <div class="page-sub">CAD files • 3D Renders • Materials catalog</div>
+    </div>
+    <div class="page-header-right">
+      <input type="text" class="form-input" style="width:180px" placeholder="🔍 Search designs...">
+      <button class="btn btn-primary btn-sm" onclick="showUploadModal()">📤 Upload</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">🖼️</div><div class="stat-value">284</div><div class="stat-label">Total Assets</div></div>
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">156</div><div class="stat-label">Approved</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">📐</div><div class="stat-value">48</div><div class="stat-label">CAD Files</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">💾</div><div class="stat-value">4.2 GB</div><div class="stat-label">Storage Used</div></div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header">
+      <div class="card-title">All Designs</div>
+      <div style="display:flex;gap:8px">
+        <select class="form-input" style="width:130px;padding:6px 10px;font-size:12px"><option>All Types</option><option>3D Renders</option><option>CAD Files</option><option>Concepts</option></select>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="design-grid">
+      ${DEMO_DATA.designs.concat(DEMO_DATA.designs).slice(0,12).map((d,i)=>`
+        <div class="design-thumb" onclick="showToast('🖼️','Opening design viewer','info')">
+          <div class="design-preview" style="background:linear-gradient(135deg,hsl(${200+i*20},40%,12%),hsl(${180+i*15},50%,8%))">${d.emoji}</div>
+          <div class="design-info">
+            <div class="design-name">${d.name.split('–')[0] || d.name}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="design-type">${d.type}</div>
+              <span class="tag ${d.status==='Approved'?'tag-green':d.status==='Pending Review'?'tag-gold':'tag-gray'}" style="font-size:8px">${d.status}</span>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== INVOICES ====================
+function renderInvoices(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Invoices & Payments</div>
+      <div class="page-sub">Track all payments and outstanding amounts</div>
+    </div>
+    <div class="page-header-right">
+      <button class="btn btn-primary btn-sm" onclick="showToast('➕','New invoice','info')">+ New Invoice</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-icon green">✅</div><div class="stat-value">₹1.8Cr</div><div class="stat-label">Collected</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">⏳</div><div class="stat-value">₹32L</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card red"><div class="stat-icon red">⚠️</div><div class="stat-value">₹16L</div><div class="stat-label">Overdue</div><span class="stat-change down">Action needed</span></div>
+    <div class="stat-card purple"><div class="stat-icon purple">📄</div><div class="stat-value">127</div><div class="stat-label">Total Invoices</div></div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">Payment Tracker</div></div>
+    <div class="card-body"><div class="chart-container" style="height:200px"><canvas id="chartPayments"></canvas></div></div>
+  </div>
+  <div class="glass-card" style="margin-top:16px">
+    <div class="card-header"><div class="card-title">All Invoices</div></div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Invoice #</th><th>Client</th><th>Project</th><th>Amount</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.invoices.map(i=>`<tr>
+          <td style="font-family:monospace;color:var(--teal)">${i.id}</td>
+          <td style="font-weight:600">${i.client}</td>
+          <td style="font-size:12px;color:var(--text-dim)">${i.project}</td>
+          <td style="font-weight:700">${i.amount}</td>
+          <td style="font-size:12px">${i.date}</td>
+          <td style="font-size:12px">${i.due}</td>
+          <td><span class="tag ${i.status==='Paid'?'tag-green':i.status==='Pending'?'tag-gold':'tag-red'}">${i.status}</span></td>
+          <td style="display:flex;gap:6px;padding:8px 14px">
+            <button class="btn btn-ghost btn-xs" onclick="showToast('📄','PDF downloaded','info')">📄</button>
+            <button class="btn btn-ghost btn-xs" onclick="showToast('📧','Reminder sent','success')">📧</button>
+            ${i.status!=='Paid'?`<button class="btn btn-primary btn-xs" onclick="showToast('💰','Payment recorded','success')">💰</button>`:''}
+          </td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ==================== AI ASSISTANT ====================
+function renderAI(pc) {
+  const roleLabel = currentRole === 'client' ? 'Support' : 'Business';
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">AI ${roleLabel} Assistant</div>
+      <div class="page-sub">Powered by InteriorFlow AI • Real-time insights</div>
+    </div>
+  </div>
+  <div class="glass-card" style="margin-bottom:16px">
+    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px">
+      ${['📊 Revenue insights','🎯 Lead analysis','💡 Project tips','📅 Schedule check','⚠️ Risk alerts','💰 Cost advice'].map(s=>`
+      <button class="btn btn-ghost btn-sm" onclick="sendAIMsg('${s.replace(/['"]/g,'')}')" style="border:1px solid var(--border2);color:var(--teal)">${s}</button>`).join('')}
+    </div>
+  </div>
+  <div class="glass-card">
+    <div class="ai-chat">
+      <div class="ai-messages" id="aiMessages">
+        <div class="ai-msg ai">
+          <div class="ai-avatar">🤖</div>
+          <div class="ai-bubble">
+            <strong>Hello! I'm your InteriorFlow AI Assistant.</strong><br><br>
+            I can help you with:<br>
+            • 📊 Revenue & project analytics<br>
+            • 🎯 Lead scoring and follow-up recommendations<br>
+            • 💡 Design suggestions and cost optimization<br>
+            • 📋 Quotation generation and BOQ analysis<br><br>
+            What would you like to know today?
+          </div>
+        </div>
+        <div class="ai-msg ai">
+          <div class="ai-avatar">🤖</div>
+          <div class="ai-bubble">
+            <strong>📊 Quick Business Snapshot:</strong><br>
+            • 150 leads in pipeline — 28 are HOT and need follow-up today<br>
+            • ₹2.8Cr revenue YTD (+34.2% vs last year)<br>
+            • 3 projects nearing deadline in 2 weeks — Kapoor Penthouse needs attention<br>
+            • Invoice ₹16L overdue — send reminders to Kavita Reddy
+          </div>
+        </div>
+      </div>
+      <div class="ai-input-row">
+        <textarea class="ai-input" id="aiInput" rows="1" placeholder="Ask anything about your business..."></textarea>
+        <button class="btn btn-primary" onclick="sendAIMsg()">Send ↑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function sendAIMsg(preset) {
+  const input = document.getElementById('aiInput');
+  const msg = preset || input.value.trim();
+  if (!msg) return;
+  
+  const container = document.getElementById('aiMessages');
+  container.innerHTML += `<div class="ai-msg user"><div class="ai-bubble">${msg}</div><div class="ai-avatar" style="background:linear-gradient(135deg,var(--gold),#b8951f)">U</div></div>`;
+  
+  const responses = {
+    '📊 Revenue insights': '📈 <strong>Revenue Analysis:</strong><br>Your June revenue is ₹24.2L (on track for ₹28L target). Top revenue project: Kapoor Penthouse at ₹58L total value. Recommendation: Close 3 hot leads this week to hit ₹3Cr quarterly target.',
+    '🎯 Lead analysis': '🎯 <strong>Lead Intelligence:</strong><br>Your 28 HOT leads have avg. budget of ₹28L. Top 3 to contact today: Ravi Kapoor (95 score), Kavita Reddy (91), Deepa Nair (88). Best time to call: 11 AM–1 PM based on past conversion data.',
+    '💡 Project tips': '💡 <strong>Project Optimization Tips:</strong><br>1. Sharma Villa is 72% complete — order final material batch now to avoid delays<br>2. Mehta Residence at 88% — schedule handover walkthrough this week<br>3. Consider hiring 1 additional carpenter for faster delivery timeline.',
+    '📅 Schedule check': '📅 <strong>This Week\'s Critical Tasks:</strong><br>• Mon: Site visit — Kapoor Penthouse electrical inspection<br>• Tue: Client approval meeting — Anjali Mehta kitchen design<br>• Wed: Material delivery — Italian Marble (Sharma Villa)<br>• Thu: Payroll processing<br>• Fri: Monthly team review',
+    '⚠️ Risk alerts': '⚠️ <strong>Risk Alerts:</strong><br>🔴 HIGH: Invoice INV-2844 (₹4.8L) overdue 7 days — Kavita Reddy<br>🟡 MED: Reddy Villa delayed 2 weeks due to material delay<br>🟡 MED: 3 workers absent today at Kapoor Penthouse site<br>🟢 LOW: Quotation Q005 needs revision — Neha Singh',
+    '💰 Cost advice': '💰 <strong>Cost Optimization:</strong><br>1. Italian Marble: Switch to Rajasthan Marble (40% cost saving, 85% similar look)<br>2. Bulk order teak wood from Kerala supplier for ₹12L savings<br>3. Automate quotation generation (saves 3 hrs/quote × 23 quotes = 69 hrs/month)',
+  };
+  
+  const reply = responses[msg] || `I analyzed your query: "<strong>${msg}</strong>"<br><br>Based on your InteriorFlow data, here are my insights:<br>• Your business is performing 34.2% above last year<br>• I recommend focusing on the 28 hot leads in your pipeline<br>• The Kapoor Penthouse project needs immediate attention for the upcoming milestone<br><br>Need a detailed report on any specific area?`;
+  
+  setTimeout(() => {
+    container.innerHTML += `<div class="ai-msg ai"><div class="ai-avatar">🤖</div><div class="ai-bubble">${reply}</div></div>`;
+    container.scrollTop = container.scrollHeight;
+  }, 800);
+  
+  if (input) input.value = '';
+  container.scrollTop = container.scrollHeight;
+}
+
+// ==================== ADMIN PAGES ====================
+function renderCompanies(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">Company Management</div><div class="page-sub">87 active companies across India</div></div>
+    <div class="page-header-right"><button class="btn btn-gold btn-sm" onclick="showToast('➕','Onboarding new company','info')">+ Onboard Company</button></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card gold"><div class="stat-icon gold">🏢</div><div class="stat-value">87</div><div class="stat-label">Total Companies</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">👑</div><div class="stat-value">24</div><div class="stat-label">Enterprise Plan</div></div>
+    <div class="stat-card"><div class="stat-icon teal">⭐</div><div class="stat-value">48</div><div class="stat-label">Professional</div></div>
+    <div class="stat-card green"><div class="stat-icon green">🌱</div><div class="stat-value">15</div><div class="stat-label">Starter</div></div>
+  </div>
+  <div class="glass-card">
+    <div class="card-header"><div class="card-title">All Companies</div></div>
+    <div style="padding:0">
+      <table class="data-table">
+        <thead><tr><th>Company</th><th>Plan</th><th>Projects</th><th>Revenue</th><th>Status</th><th>Since</th><th>Actions</th></tr></thead>
+        <tbody>
+        ${DEMO_DATA.companies.concat(DEMO_DATA.companies.slice(0,3)).map(c=>`<tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar av-teal">${c.name[0]}</div><div><div style="font-weight:600">${c.name}</div><div style="font-size:10px;color:var(--text-dim)">${c.city}</div></div></div></td>
+          <td><span class="tag ${c.plan==='Enterprise'?'tag-gold':c.plan==='Professional'?'tag-teal':'tag-gray'}">${c.plan}</span></td>
+          <td>${c.projects}</td>
+          <td style="font-weight:600;color:var(--teal)">${c.revenue}</td>
+          <td><span class="tag tag-green">Active</span></td>
+          <td style="font-size:12px;color:var(--text-dim)">${c.since}</td>
+          <td style="display:flex;gap:6px;padding:8px 14px">
+            <button class="btn btn-ghost btn-xs" onclick="showToast('👁️','Viewing company','info')">View</button>
+            <button class="btn btn-ghost btn-xs" onclick="showToast('⚙️','Managing settings','info')">Manage</button>
+          </td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderRevenue(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">Revenue & Plans</div><div class="page-sub">Platform subscription analytics</div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card gold"><div class="stat-icon gold">💰</div><div class="stat-value">₹4.2Cr</div><div class="stat-label">Annual Platform Revenue</div><span class="stat-change up">↑ 23.5%</span></div>
+    <div class="stat-card green"><div class="stat-icon green">📈</div><div class="stat-value">₹35L</div><div class="stat-label">MRR</div><span class="stat-change up">↑ 8.4%</span></div>
+    <div class="stat-card purple"><div class="stat-icon purple">🔄</div><div class="stat-value">94.2%</div><div class="stat-label">Renewal Rate</div></div>
+    <div class="stat-card"><div class="stat-icon teal">💳</div><div class="stat-value">₹48,275</div><div class="stat-label">Avg Revenue/Company</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="glass-card"><div class="card-header"><div class="card-title">MRR Growth</div></div><div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartMRR"></canvas></div></div></div>
+    <div class="glass-card"><div class="card-header"><div class="card-title">Revenue by Plan</div></div><div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartRevPlan"></canvas></div></div></div>
+  </div>`;
+}
+
+function renderAnalytics(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">Platform Analytics</div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">📊</div><div class="stat-value">12,450</div><div class="stat-label">Total Leads Managed</div></div>
+    <div class="stat-card green"><div class="stat-icon green">📐</div><div class="stat-value">1,247</div><div class="stat-label">Projects Created</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">📋</div><div class="stat-value">4,820</div><div class="stat-label">Quotations Generated</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">🖼️</div><div class="stat-value">28,450</div><div class="stat-label">Designs Uploaded</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="glass-card"><div class="card-header"><div class="card-title">Platform Usage</div></div><div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartUsage"></canvas></div></div></div>
+    <div class="glass-card"><div class="card-header"><div class="card-title">Companies by City</div></div><div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartCities"></canvas></div></div></div>
+  </div>`;
+}
+
+function renderUsers(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">User Management</div><div class="page-sub">4,820 total users across all companies</div></div>
+    <div class="page-header-right"><button class="btn btn-primary btn-sm" onclick="showToast('➕','Invite user modal','info')">+ Invite User</button></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon teal">👥</div><div class="stat-value">4,820</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card gold"><div class="stat-icon gold">🏢</div><div class="stat-value">87</div><div class="stat-label">Owners</div></div>
+    <div class="stat-card purple"><div class="stat-icon purple">🎨</div><div class="stat-value">312</div><div class="stat-label">Designers</div></div>
+    <div class="stat-card orange"><div class="stat-icon orange">🔧</div><div class="stat-value">248</div><div class="stat-label">Engineers</div></div>
+  </div>
+  <div class="glass-card"><div class="card-header"><div class="card-title">Recent Users</div></div>
+    <div style="padding:0"><table class="data-table">
+      <thead><tr><th>User</th><th>Role</th><th>Company</th><th>Status</th><th>Last Active</th></tr></thead>
+      <tbody>
+      ${[{n:'Rajesh Nair',r:'Owner',c:'Elite Interiors',s:'Online',t:'Now'},{n:'Priya Subramaniam',r:'Designer',c:'Elite Interiors',s:'Online',t:'5m ago'},{n:'Rajan Kumar',r:'Engineer',c:'Elite Interiors',s:'Offline',t:'2h ago'},{n:'Suresh Kumar',r:'Client',c:'–',s:'Online',t:'12m ago'},{n:'Anil Sharma',r:'Owner',c:'Luxe Design Studio',s:'Offline',t:'1d ago'}].map(u=>`<tr>
+        <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar av-teal">${u.n[0]}</div><div style="font-weight:600">${u.n}</div></div></td>
+        <td><span class="tag tag-teal">${u.r}</span></td>
+        <td style="font-size:12px;color:var(--text-dim)">${u.c}</td>
+        <td><span class="tag ${u.s==='Online'?'tag-green':'tag-gray'}">${u.s}</span></td>
+        <td style="font-size:12px;color:var(--text-dim)">${u.t}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function renderSubscriptions(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">Subscription Management</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px">
+    ${[{t:'Starter',p:'₹4,999',f:'/month',features:['5 Projects','2 Team Members','Basic CRM','Email Support'],color:'tag-gray',users:15},{t:'Professional',p:'₹14,999',f:'/month',features:['25 Projects','10 Members','Full CRM','AI Quotation','Priority Support'],color:'tag-teal',users:48,popular:true},{t:'Enterprise',p:'₹39,999',f:'/month',features:['Unlimited Projects','Unlimited Members','All Features','AI Assistant','Dedicated Manager','Custom Branding'],color:'tag-gold',users:24}].map(plan=>`
+    <div class="glass-card" style="position:relative;${plan.popular?'border-color:var(--teal);box-shadow:var(--shadow-teal)':''}">
+      ${plan.popular?'<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:100px;letter-spacing:0.08em">MOST POPULAR</div>':''}
+      <div class="card-body" style="text-align:center">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;margin-bottom:4px">${plan.t}</div>
+        <div style="font-size:32px;font-weight:800;color:var(--teal);margin:12px 0;font-family:var(--font-head)">${plan.p}<span style="font-size:14px;font-weight:400;color:var(--text-dim)">${plan.f}</span></div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:16px">${plan.users} companies</div>
+        <div style="text-align:left;margin-bottom:16px">${plan.features.map(f=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px"><span style="color:var(--teal)">✓</span>${f}</div>`).join('')}</div>
+        <button class="btn ${plan.popular?'btn-primary':'btn-outline'}" style="width:100%" onclick="showToast('✅','Plan updated','success')">Manage Plan</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ==================== SETTINGS ====================
+function renderSettings(pc) {
+  pc.innerHTML = `
+  <div class="page-header">
+    <div class="page-header-left"><div class="page-title">Settings</div><div class="page-sub">Account preferences and configuration</div></div>
+  </div>
+  <div class="grid-70-30">
+    <div>
+      <div class="glass-card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Profile Settings</div></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+            <div class="avatar av-teal" style="width:64px;height:64px;font-size:22px">${ROLE_INFO[currentRole].initials}</div>
+            <div>
+              <div style="font-size:16px;font-weight:700">${ROLE_INFO[currentRole].name}</div>
+              <div style="font-size:12px;color:var(--teal)">${ROLE_INFO[currentRole].role}</div>
+              <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="showToast('📸','Photo uploaded','success')">Change Photo</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="${ROLE_INFO[currentRole].name}"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" value="${currentRole}@eliteinteriors.in"></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" value="+91 98765 43210"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" value="Mumbai, Maharashtra"></div>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('✅','Profile saved successfully','success')">Save Changes</button>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Notifications</div></div>
+        <div class="card-body">
+          ${[{l:'New lead assigned',s:true},{l:'Project milestone',s:true},{l:'Design approval needed',s:true},{l:'Payment received',s:true},{l:'WhatsApp messages',s:false},{l:'Weekly reports',s:true}].map(n=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:13px">${n.l}</span>
+            <div style="width:40px;height:22px;background:${n.s?'var(--teal)':'var(--surface2)'};border-radius:11px;cursor:pointer;position:relative;transition:background 0.2s" onclick="this.style.background=this.style.background==='var(--teal)'?'var(--surface2)':'var(--teal)';showToast('🔔','Notification updated','info')">
+              <div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;${n.s?'right:3px':'left:3px'};transition:all 0.2s"></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="glass-card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Quick Stats</div></div>
+        <div class="card-body">
+          ${[{l:'Login streak',v:'28 days 🔥'},{l:'Actions today',v:'42'},{l:'Projects',v:'6 active'},{l:'Last login',v:'Today, 9:15 AM'}].map(s=>`
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">
+            <span style="color:var(--text-dim)">${s.l}</span>
+            <span style="font-weight:600">${s.v}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-header"><div class="card-title">Integrations</div></div>
+        <div class="card-body">
+          ${[{n:'WhatsApp Business',i:'📱',s:true},{n:'Google Drive',i:'📂',s:true},{n:'Tally GST',i:'📊',s:false},{n:'Razorpay',i:'💳',s:true}].map(int=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:20px">${int.i}</span>
+              <span style="font-size:13px;font-weight:500">${int.n}</span>
+            </div>
+            <span class="tag ${int.s?'tag-green':'tag-gray'}">${int.s?'Connected':'Connect'}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ==================== CHART INITIALIZATION ====================
+function initCharts(page) {
+  const defaults = {
+    font: { family: "'DM Sans', sans-serif" },
+    color: '#8A95A3',
+  };
+  Chart.defaults.color = defaults.color;
+  Chart.defaults.font = defaults.font;
+  
+  const gridColor = 'rgba(255,255,255,0.05)';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const months6 = ['Jan','Feb','Mar','Apr','May','Jun'];
+  
+  function makeChart(id, config) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (charts[id]) charts[id].destroy();
+    charts[id] = new Chart(el, config);
+  }
+
+  if (page === 'dashboard' && currentRole === 'admin') {
+    makeChart('chartRevMRR', {type:'line',data:{labels:months6,datasets:[{label:'MRR (₹L)',data:[28,30,31,33,34,35],borderColor:'#0AB6BC',backgroundColor:'rgba(10,182,188,0.1)',tension:0.4,fill:true,pointBackgroundColor:'#0AB6BC'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:gridColor}}},plugins:{legend:{display:false}}}});
+    makeChart('chartPlanDist', {type:'doughnut',data:{labels:['Enterprise','Professional','Starter'],datasets:[{data:[24,48,15],backgroundColor:['#D4AF37','#0AB6BC','#374151'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom'}}}});
+  }
+  
+  if (page === 'dashboard' && currentRole === 'owner') {
+    makeChart('chartRevTrend', {type:'bar',data:{labels:months6,datasets:[{label:'Revenue ₹L',data:[18,22,25,24,28,26],backgroundColor:'rgba(10,182,188,0.7)',borderRadius:6},{label:'Target ₹L',data:[20,22,24,25,27,28],backgroundColor:'rgba(212,175,55,0.4)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:'transparent'}}},plugins:{legend:{position:'top'}}}});
+    makeChart('chartLeadSrc', {type:'doughnut',data:{labels:['Instagram','Google Ads','Referral','WhatsApp','JustDial','Facebook'],datasets:[{data:[32,22,18,12,10,6],backgroundColor:['#0AB6BC','#D4AF37','#4ADE80','#A78BFA','#FB923C','#60A5FA'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}});
+    makeChart('chartTeamPerf', {type:'radar',data:{labels:['Quality','Speed','Client Satisfaction','Attendance','Creativity'],datasets:[{label:'Team Avg',data:[88,82,94,91,86],borderColor:'#0AB6BC',backgroundColor:'rgba(10,182,188,0.15)',pointBackgroundColor:'#0AB6BC'}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{grid:{color:gridColor},ticks:{display:false}}},plugins:{legend:{display:false}}}});
+  }
+  
+  if (page === 'finance') {
+    makeChart('chartRevExp', {type:'bar',data:{labels:months6,datasets:[{label:'Revenue ₹L',data:[18,22,25,24,28,26],backgroundColor:'rgba(10,182,188,0.7)',borderRadius:6},{label:'Expenses ₹L',data:[12,14,16,15,18,17],backgroundColor:'rgba(248,113,113,0.5)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:'transparent'}}}}});
+    makeChart('chartExpBreak', {type:'doughnut',data:{labels:['Materials','Labour','Design','Admin','Marketing'],datasets:[{data:[38,28,14,12,8],backgroundColor:['#0AB6BC','#D4AF37','#A78BFA','#FB923C','#4ADE80'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+  }
+  
+  if (page === 'invoices') {
+    makeChart('chartPayments', {type:'bar',data:{labels:months6,datasets:[{label:'Collected ₹L',data:[28,32,35,30,38,32],backgroundColor:'rgba(74,222,128,0.6)',borderRadius:6},{label:'Outstanding ₹L',data:[8,6,5,8,4,6],backgroundColor:'rgba(212,175,55,0.6)',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:'transparent'}}}}});
+  }
+  
+  if (page === 'revenue') {
+    makeChart('chartMRR', {type:'line',data:{labels:months,datasets:[{label:'MRR ₹L',data:[22,24,26,28,30,32,33,34,34,35,35,36],borderColor:'#0AB6BC',backgroundColor:'rgba(10,182,188,0.1)',tension:0.4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:gridColor}}},plugins:{legend:{display:false}}}});
+    makeChart('chartRevPlan', {type:'doughnut',data:{labels:['Enterprise','Professional','Starter'],datasets:[{data:[40,45,15],backgroundColor:['#D4AF37','#0AB6BC','#374151'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom'}}}});
+  }
+  
+  if (page === 'analytics') {
+    makeChart('chartUsage', {type:'line',data:{labels:months6,datasets:[{label:'Active Users',data:[3200,3450,3800,4100,4400,4820],borderColor:'#0AB6BC',backgroundColor:'rgba(10,182,188,0.1)',tension:0.4,fill:true},{label:'New Signups',data:[280,320,350,300,340,420],borderColor:'#D4AF37',tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:gridColor}}}}});
+    makeChart('chartCities', {type:'bar',data:{labels:['Mumbai','Bangalore','Delhi','Hyderabad','Chennai','Pune'],datasets:[{label:'Companies',data:[22,18,14,12,10,11],backgroundColor:['#0AB6BC','#D4AF37','#A78BFA','#4ADE80','#FB923C','#60A5FA'],borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{grid:{color:gridColor}},x:{grid:{color:'transparent'}}},plugins:{legend:{display:false}}}});
+  }
+}
+
+// ==================== MODALS ====================
+function openModal(title, body, footer='') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalFooter').innerHTML = footer;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function showAddLeadModal() {
+  openModal('Add New Lead',`
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" placeholder="Full Name"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="email@example.com"></div>
+      <div class="form-group"><label class="form-label">Location</label><input class="form-input" placeholder="City, Area"></div>
+      <div class="form-group"><label class="form-label">Project Type</label><select class="form-input"><option>3BHK</option><option>2BHK</option><option>Villa</option><option>Office</option></select></div>
+      <div class="form-group"><label class="form-label">Budget Range</label><select class="form-input"><option>₹5-10L</option><option>₹10-20L</option><option>₹20-40L</option><option>₹40L+</option></select></div>
+      <div class="form-group"><label class="form-label">Source</label><select class="form-input"><option>Instagram</option><option>Google Ads</option><option>WhatsApp</option><option>Referral</option></select></div>
+      <div class="form-group"><label class="form-label">Assign To</label><select class="form-input"><option>Priya S.</option><option>Rahul D.</option><option>Neha K.</option></select></div>
+    </div>`,
+    `<button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="closeModalDirect();showToast('✅','Lead added successfully','success')">Add Lead</button>`
+  );
+}
+
+function showLeadDetail(id) {
+  const l = DEMO_DATA.leads.find(x => x.id === id);
+  if (!l) return;
+  openModal(`Lead: ${l.name}`,`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="avatar av-teal" style="width:52px;height:52px;font-size:18px">${l.name[0]}</div>
+      <div>
+        <div style="font-size:18px;font-weight:700">${l.name}</div>
+        <div style="font-size:12px;color:var(--text-dim)">${l.email} • ${l.phone}</div>
+      </div>
+      <span class="tag ${l.status==='Hot'?'tag-red':l.status==='Warm'?'tag-gold':'tag-gray'}" style="margin-left:auto">${l.status}</span>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      ${[['Location',l.location],['Project Type',l.type],['Budget',l.budget],['Area',l.sqft+' sqft'],['Source',l.source],['Assigned To',l.assignedTo]].map(([k,v])=>`
+      <div><div style="font-size:11px;color:var(--text-dim);margin-bottom:4px">${k}</div><div style="font-size:13px;font-weight:600">${v}</div></div>`).join('')}
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px">Lead Score</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="progress-bar" style="flex:1"><div class="progress-fill ${l.score>=80?'':'gold'}" style="width:${l.score}%"></div></div>
+        <span style="font-weight:700;color:var(--teal)">${l.score}/100</span>
+      </div>
+    </div>`,
+    `<button class="btn btn-outline" onclick="closeModalDirect()">Close</button><button class="btn btn-ghost" onclick="showToast('📱','WhatsApp opened','info');closeModalDirect()">📱 WhatsApp</button><button class="btn btn-primary" onclick="showToast('📋','Quotation started','info');closeModalDirect()">Generate Quote</button>`
+  );
+}
+
+function showProjectDetail(id) {
+  const p = DEMO_DATA.projects.find(x => x.id === id);
+  if (!p) return;
+  openModal(`Project: ${p.name}`,`
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <div><span class="tag tag-green">Active</span> <span class="tag tag-teal" style="margin-left:6px">${p.phase}</span></div>
+        <div style="font-size:15px;font-weight:700;color:var(--teal)">${p.value}</div>
+      </div>
+      <div class="progress-bar" style="height:8px;margin-bottom:8px"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+      <div style="text-align:right;font-size:12px;color:var(--teal);font-weight:600">${p.progress}% Complete</div>
+    </div>
+    <div class="grid-2">
+      ${[['Client',p.client],['Location',p.location],['Type',p.type],['Designer',p.designer],['Engineer',p.engineer],['Start',p.startDate],['End',p.endDate],['Phase',p.phase]].map(([k,v])=>`
+      <div><div style="font-size:11px;color:var(--text-dim);margin-bottom:4px">${k}</div><div style="font-size:13px;font-weight:600">${v}</div></div>`).join('')}
+    </div>`,
+    `<button class="btn btn-outline" onclick="closeModalDirect()">Close</button><button class="btn btn-primary" onclick="showToast('📊','Full report opened','info');closeModalDirect()">View Full Report</button>`
+  );
+}
+
+function showUploadModal() {
+  openModal('Upload Design',`
+    <div style="border:2px dashed var(--border2);border-radius:var(--radius);padding:40px;text-align:center;cursor:pointer;margin-bottom:16px" onclick="showToast('📁','File browser opened','info')">
+      <div style="font-size:40px;margin-bottom:10px">📤</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">Drop files here or click to browse</div>
+      <div style="font-size:12px;color:var(--text-dim)">Supports: PNG, JPG, PDF, DWG, SKP, MAX (up to 500MB)</div>
+    </div>
+    <div class="form-group"><label class="form-label">Design Name</label><input class="form-input" placeholder="e.g. Living Room 3D v4"></div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Project</label><select class="form-input">${DEMO_DATA.projects.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-input"><option>3D Render</option><option>CAD Drawing</option><option>Concept Board</option><option>Shop Drawing</option></select></div>
+    </div>`,
+    `<button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-primary" onclick="closeModalDirect();showToast('✅','Design uploaded successfully','success')">📤 Upload</button>`
+  );
+}
+
+function showQuotationBuilder() {
+  openModal('AI Quotation Generator',`
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px">Select rooms to include in this quotation:</div>
+      <div class="room-grid">
+        ${[{e:'🛋️',n:'Living Room'},{e:'🛏️',n:'Master BR'},{e:'🛏️',n:'Bedroom 2'},{e:'🍳',n:'Kitchen'},{e:'🛁',n:'Bathrooms'},{e:'🍽️',n:'Dining'},{e:'📚',n:'Study'},{e:'🏡',n:'Balcony'}].map(r=>`
+        <div class="room-btn selected" onclick="this.classList.toggle('selected')">
+          <span class="icon">${r.e}</span>
+          <span class="name">${r.n}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="form-group"><label class="form-label">Total Carpet Area (sqft)</label><input class="form-input" value="2400" type="number"></div>
+      <div class="form-group"><label class="form-label">Material Grade</label><select class="form-input"><option>Premium</option><option>Standard</option><option>Luxury</option></select></div>
+    </div>
+    <div class="quote-total">
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">ESTIMATED QUOTATION</div>
+      <div class="amount">₹19,82,400</div>
+      <div class="gst">Including 18% GST • Based on 2400 sqft • Premium grade</div>
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:12px">
+        <span style="font-size:12px">Base: ₹16,80,000</span>
+        <span style="font-size:12px;color:var(--text-dim)">+</span>
+        <span style="font-size:12px">GST: ₹3,02,400</span>
+      </div>
+    </div>`,
+    `<button class="btn btn-outline" onclick="closeModalDirect()">Cancel</button><button class="btn btn-ghost" onclick="showToast('📱','Sent via WhatsApp','success');closeModalDirect()">📱 WhatsApp</button><button class="btn btn-primary" onclick="showToast('📄','PDF downloaded','info');closeModalDirect()">📄 Download PDF</button>`
+  );
+}
+
+function openSettings() { navigateTo('settings'); }
+
+// ==================== NOTIFICATIONS ====================
+function toggleNotif() {
+  notifOpen = !notifOpen;
+  document.getElementById('notifPanel').classList.toggle('open', notifOpen);
+}
+
+// ==================== TOAST ====================
+function showToast(icon, msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-msg">${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(10px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ==================== CLOSE NOTIF ON OUTSIDE CLICK ====================
+document.addEventListener('click', (e) => {
+  if (notifOpen && !e.target.closest('#notifPanel') && !e.target.closest('.topbar-btn')) {
+    notifOpen = false;
+    document.getElementById('notifPanel').classList.remove('open');
+  }
+});
+
+// ==================== CLOCK UPDATE ====================
+setInterval(() => {
+  const els = document.querySelectorAll('.checkin-time');
+  const now = new Date().toLocaleTimeString('en-IN');
+  els.forEach(el => el.textContent = now);
+}, 1000);
+</script>
+</body>
+</html>
